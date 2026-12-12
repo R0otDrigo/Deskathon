@@ -246,7 +246,9 @@ export async function reportePdf(pelea: Pelea): Promise<Uint8Array> {
 }
 
 // ---------- textos ----------
-const APP = () => (process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000").replace(/\/$/, "");
+/** URL pública: la del entorno, o la que Render asigna al servicio, o local. */
+const APP = () =>
+  (process.env.NEXT_PUBLIC_APP_URL || process.env.RENDER_EXTERNAL_URL || "http://localhost:3000").replace(/\/$/, "");
 /** Hashtag sin tildes (deja la ñ) ni espacios: "San Juan de Lurigancho" → "SanJuanDeLurigancho". */
 const tag = (s: string) => s.normalize("NFD").replace(/[̀-̂̄-ͯ]/g, "").normalize("NFC")
   .split(/[^\p{L}\p{N}]+/u).filter(Boolean).map((w) => w[0].toLocaleUpperCase("es-PE") + w.slice(1)).join("");
