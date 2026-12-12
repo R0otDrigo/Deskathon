@@ -11,7 +11,7 @@ import "./resultado.css";
 
 const LETRAS = "ABCDEFGHIJ";
 
-export default function Resultado({ id }: { id: string }) {
+export default function Resultado({ id, embed = false }: { id: string; embed?: boolean }) {
   const [pelea, setPelea] = useState<Pelea | null>(null);
   const [fallo, setFallo] = useState<"no-existe" | "red" | null>(null);
   const [intento, setIntento] = useState(0);
@@ -50,16 +50,16 @@ export default function Resultado({ id }: { id: string }) {
   }
 
   if (fallo === "no-existe") {
-    return <Marco><Aviso titulo="No encontramos esta campaña" texto="Puede que el link esté incompleto. Si quieres, armamos una nueva en un par de minutos." accion="Crear una campaña" href="/" /></Marco>;
+    return <Marco embed={embed}><Aviso titulo="No encontramos esta campaña" texto="Puede que el link esté incompleto. Si quieres, armamos una nueva en un par de minutos." accion="Crear una campaña" href="/" /></Marco>;
   }
   if (fallo === "red") {
-    return <Marco><Aviso titulo="No pudimos cargar tu campaña" texto="Revisa tu conexión a internet y prueba otra vez. Tu campaña sigue guardada." accion="Probar otra vez" onAccion={() => setIntento((n) => n + 1)} /></Marco>;
+    return <Marco embed={embed}><Aviso titulo="No pudimos cargar tu campaña" texto="Revisa tu conexión a internet y prueba otra vez. Tu campaña sigue guardada." accion="Probar otra vez" onAccion={() => setIntento((n) => n + 1)} /></Marco>;
   }
-  if (!pelea) return <Marco><Cargando /></Marco>;
+  if (!pelea) return <Marco embed={embed}><Cargando /></Marco>;
   if (pelea.estado !== "lista" || !pelea.ganadora) {
     const fallida = pelea.estado === "fallida";
     return (
-      <Marco>
+      <Marco embed={embed}>
         <Aviso titulo={fallida ? "La pelea se detuvo antes de terminar" : "Tu campaña todavía está peleando"}
           texto={fallida ? "Entra al Cuarto de Guerra para intentarlo de nuevo desde donde se quedó." : "Falta poco. Mira cómo van las campañas en el Cuarto de Guerra."}
           accion="Ir al Cuarto de Guerra" href={`/pelea/${id}`} />
@@ -87,7 +87,7 @@ export default function Resultado({ id }: { id: string }) {
   const porSeg = Object.entries(pelea.ganadoraPorSegmento ?? {});
 
   return (
-    <Marco>
+    <Marco embed={embed}>
       {/* La ganadora, como cartel */}
       <section aria-labelledby="t-ganadora" className="relative rounded-[28px] bg-ink p-5 pt-6 text-paper shadow-[6px_6px_0_var(--color-pulse)] sm:p-8">
         <p className="inline-flex items-center gap-2 rounded-full bg-[#14804a] px-3 py-1 text-sm font-semibold text-white">
@@ -387,13 +387,13 @@ function Plegable({ titulo, resumen, children }: { titulo: string; resumen: stri
   );
 }
 
-function Marco({ children }: { children: React.ReactNode }) {
+function Marco({ children, embed }: { children: React.ReactNode; embed: boolean }) {
   return (
     <main className="mx-auto w-full max-w-2xl flex-1 overflow-x-clip px-5 pb-28 pt-safe">
-      <header className="mb-6 flex items-center justify-between">
+      {!embed && <header className="mb-6 flex items-center justify-between">
         <Logo />
         <Link href="/" className="min-h-12 content-center rounded-xl px-2 text-sm font-semibold text-ink-soft hover:text-ink">Nueva campaña</Link>
-      </header>
+      </header>}
       {children}
     </main>
   );

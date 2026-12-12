@@ -1,0 +1,16 @@
+{
+  "schema": 1,
+  "id": "pulso",
+  "name": "Pulso",
+  "version": "1.0.0",
+  "description": "Agentes que simulan compradores y entregan la campaña de venta ganadora.",
+  "author": "Equipo Pulso",
+  "icon": "icon.svg",
+  "category": "productivity",
+  "sdk": 2,
+  "network": ["pulso-deskathon.vercel.app"],
+  "embeds": ["pulso-deskathon.vercel.app"],
+  "contributes": {
+    "panel": { "entry": "index.html", "size": { "width": 1100, "height": 760 } }
+  }
+}

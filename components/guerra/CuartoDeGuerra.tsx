@@ -16,8 +16,10 @@ const LETRAS = "ABCDEFGHIJ";
 type Letra = (id: string) => string;
 type Pestana = "equipo" | "jurado" | "piezas";
 
-export default function CuartoDeGuerra({ id }: { id: string }) {
+// embed: dentro del panel de Deska, sin la fila del logo (el panel ya pone la suya).
+export default function CuartoDeGuerra({ id, embed = false }: { id: string; embed?: boolean }) {
   const router = useRouter();
+  const urlResultado = `/resultado/${id}${embed ? "?embed=1" : ""}`;
   const { estado: s, pelea, noExiste, modo, cortes, repetir, saltar, reintentar } = usePelea(id);
   const [pestana, setPestana] = useState<Pestana>("equipo");
   const [reintentando, setReintentando] = useState(false);
@@ -38,10 +40,10 @@ export default function CuartoDeGuerra({ id }: { id: string }) {
     let n = 8;
     const t = setInterval(() => {
       n -= 1; setCuenta(n);
-      if (n <= 0) { clearInterval(t); router.push(`/resultado/${id}`); }
+      if (n <= 0) { clearInterval(t); router.push(urlResultado); }
     }, 1000);
     return () => clearInterval(t);
-  }, [lista, modo, id, router]);
+  }, [lista, modo, urlResultado, router]);
 
   if (noExiste) {
     return (
@@ -71,7 +73,7 @@ export default function CuartoDeGuerra({ id }: { id: string }) {
   return (
     <MotionConfig reducedMotion="user">
       <main className="ecg-paper min-h-dvh text-night-ink">
-        <Cabecera s={s} pelea={pelea} modo={modo} />
+        <Cabecera s={s} pelea={pelea} modo={modo} embed={embed} />
 
         {modo === "repeticion" && (
           <div className="mx-auto flex max-w-[1400px] items-center justify-between gap-3 px-4 pt-3 lg:px-6">
@@ -145,7 +147,7 @@ export default function CuartoDeGuerra({ id }: { id: string }) {
             <motion.div initial={{ y: 140 }} animate={{ y: 0 }} exit={{ y: 140 }} transition={{ type: "spring", damping: 24, delay: 1.2 }}
               className="pb-safe fixed inset-x-0 bottom-0 z-40 border-t border-night-line bg-night/95 px-4 pt-3 backdrop-blur">
               <div className="mx-auto flex max-w-xl flex-col gap-1">
-                <Link href={`/resultado/${id}`} className="flex min-h-14 items-center justify-center gap-3 rounded-2xl bg-pulse font-display text-lg font-bold text-white shadow-[4px_4px_0_var(--color-sol)] hover:bg-pulse-deep">
+                <Link href={urlResultado} className="flex min-h-14 items-center justify-center gap-3 rounded-2xl bg-pulse font-display text-lg font-bold text-white shadow-[4px_4px_0_var(--color-sol)] hover:bg-pulse-deep">
                   <LineaPulso className="h-6 w-12" vivo={false} /> Ver mi campaña
                 </Link>
                 <div className="flex items-center justify-center gap-4 text-sm text-night-soft">
@@ -169,7 +171,7 @@ function Titulo({ children }: { children: React.ReactNode }) {
 
 // ---------------- Cabecera y fases ----------------
 
-function Cabecera({ s, pelea, modo }: { s: EstadoGuerra; pelea: Pelea | null; modo: string }) {
+function Cabecera({ s, pelea, modo, embed }: { s: EstadoGuerra; pelea: Pelea | null; modo: string; embed: boolean }) {
   const { pct, faltan } = progreso(s);
   const actual = indiceFase(s.entrega ? "lista" : s.etapa);
   const fallida = s.estado === "fallida";
@@ -177,7 +179,7 @@ function Cabecera({ s, pelea, modo }: { s: EstadoGuerra; pelea: Pelea | null; mo
   const enVivo = modo === "vivo" && !s.entrega && !fallida;
   return (
     <header className="pt-safe sticky top-0 z-30 border-b border-night-line bg-night/90 backdrop-blur">
-      <div className="mx-auto flex max-w-[1400px] items-center gap-3 px-4 pb-2 lg:px-6">
+      {!embed && <div className="mx-auto flex max-w-[1400px] items-center gap-3 px-4 pb-2 lg:px-6">
         <Logo oscuro />
         {enVivo && (
           <span className="flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-pulse-deep px-2.5 py-0.5 max-sm:h-5 max-sm:px-[7px] text-xs font-bold text-white">
@@ -193,7 +195,7 @@ function Cabecera({ s, pelea, modo }: { s: EstadoGuerra; pelea: Pelea | null; mo
           )}
           {pelea?.foto && <img src={pelea.foto} alt="" width={40} height={40} className="h-10 w-10 shrink-0 rounded-xl bg-white object-contain p-0.5" />}
         </div>
-      </div>
+      </div>}
       <div className="mx-auto max-w-[1400px] px-4 pb-2.5 lg:px-6">
         <ol className="grid grid-cols-6 gap-1" aria-label="Fases de la pelea">
           {FASES.map((f, i) => {

@@ -24,15 +24,15 @@ async function MarcaDinamica() {
   return null;
 }
 
-async function Contenido({ params }: { params: Promise<{ id: string }> }) {
+async function Contenido({ params, searchParams }: PageProps<"/resultado/[id]">) {
   const { id } = await params;
-  return <Resultado id={id} />;
+  return <Resultado id={id} embed={(await searchParams).embed === "1"} />;
 }
 
-export default function Page({ params }: PageProps<"/resultado/[id]">) {
+export default function Page({ params, searchParams }: PageProps<"/resultado/[id]">) {
   return (
     <Suspense fallback={<main className="mx-auto w-full max-w-2xl flex-1 px-5 pt-20"><div className="skeleton h-64 rounded-[28px]" /></main>}>
-      <Contenido params={params} />
+      <Contenido params={params} searchParams={searchParams} />
       <Suspense fallback={null}><MarcaDinamica /></Suspense>
     </Suspense>
   );

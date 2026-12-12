@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="es-PE">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pulso</title>
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+  <header class="top">
+    <div class="marca"><img src="icon.svg" alt="" width="26" height="26"><strong>pulso</strong></div>
+    <div id="planes" class="planes" role="radiogroup" aria-label="Plan">
+      <button type="button" role="radio" data-plan="negocio" aria-checked="true">Negocio</button>
+      <button type="button" role="radio" data-plan="empresa" aria-checked="false">Empresa</button>
+      <button type="button" role="radio" data-plan="agencia" aria-checked="false">Agencia</button>
+    </div>
+    <button id="ajustes" class="ghost" type="button" aria-expanded="false" aria-controls="config">Ajustes</button>
+    <button id="nueva" class="primary" type="button">Nueva simulación</button>
+  </header>
+
+  <form id="config" class="config" hidden>
+    <label for="servidor">Dirección de Pulso (solo para pruebas)</label>
+    <input id="servidor" type="url" placeholder="https://pulso-deskathon.vercel.app">
+    <button type="submit">Guardar</button>
+    <button id="servidor-borrar" type="button" class="ghost">Usar la de siempre</button>
+  </form>
+
+  <div class="cuerpo">
+    <aside class="lado">
+      <form id="pedido" class="card" novalidate>
+        <h2>Tu producto</h2>
+        <label class="foto">
+          <input id="foto" type="file" accept="image/*" class="oculto">
+          <img id="foto-vista" alt="" hidden>
+          <span id="foto-texto">Toca para subir una foto</span>
+        </label>
+        <div class="dos">
+          <label>Nombre del negocio<input id="nombre" maxlength="60" placeholder="Juguería Doña Rosa"></label>
+          <label>Rubro<input id="rubro" maxlength="40" placeholder="Jugos" list="rubros"></label>
+        </div>
+        <datalist id="rubros"><option>Jugos</option><option>Café</option><option>Postres</option><option>Comida</option><option>Bodega</option><option>Ropa</option><option>Zapatillas</option><option>Belleza</option></datalist>
+        <label>Producto<input id="producto" maxlength="80" placeholder="Jugo de papaya con naranja"></label>
+        <div class="dos">
+          <label>Precio<input id="precio" maxlength="20" placeholder="S/ 6" inputmode="decimal"></label>
+          <label>Distrito<input id="distrito" maxlength="40" placeholder="Comas"></label>
+        </div>
+        <label>Objetivo
+          <select id="objetivo">
+            <option value="mas_clientes">Más clientes</option>
+            <option value="lanzar_producto">Lanzar producto</option>
+            <option value="promocion">Promoción</option>
+          </select>
+        </label>
+        <p id="falta" class="aviso" role="alert" hidden></p>
+        <div class="acciones">
+          <button id="ejemplo" type="button" class="ghost">Probar con un ejemplo</button>
+          <button id="simular" type="submit" class="primary">Simular</button>
+        </div>
+      </form>
+
+      <section class="card">
+        <h2>Simulaciones recientes</h2>
+        <ul id="recientes" class="recientes"></ul>
+        <p id="recientes-vacio" class="soft">Aún no hiciste ninguna. Las que hagas aparecerán aquí.</p>
+        <p id="descarga-aviso" class="aviso" role="alert" hidden></p>
+      </section>
+    </aside>
+
+    <main class="escenario">
+      <div class="escenario-top">
+        <h2 id="titulo">Cuarto de Guerra</h2>
+        <button id="alternar" type="button" class="ghost" hidden>Vista simple</button>
+      </div>
+
+      <div id="vacio" class="estado">
+        <img src="icon.svg" alt="" width="48" height="48">
+        <p><b>Aquí verás pelear a tus campañas.</b></p>
+        <p class="soft">Llena los datos de tu producto o toca “Probar con un ejemplo”. En unos minutos tendrás la campaña ganadora.</p>
+      </div>
+
+      <div id="cargando" class="estado" hidden>
+        <div class="latido" aria-hidden="true"></div>
+        <p id="cargando-texto">Preparando la simulación…</p>
+      </div>
+
+      <div id="error" class="estado" hidden>
+        <p><b id="error-titulo">Algo salió mal</b></p>
+        <p id="error-texto" class="soft"></p>
+        <button id="reintentar" type="button" class="primary">Intentar otra vez</button>
+      </div>
+
+      <div id="slot" class="slot" hidden></div>
+
+      <div id="simple" class="simple" hidden>
+        <ol id="fases" class="fases" aria-label="Fases"></ol>
+        <div class="barra"><div id="avance"></div></div>
+        <div class="simple-grid">
+          <section>
+            <h3>Campañas</h3>
+            <ol id="ranking" class="ranking"></ol>
+          </section>
+          <section>
+            <h3>Lo que va pasando</h3>
+            <ol id="linea" class="linea" aria-live="polite"></ol>
+          </section>
+        </div>
+        <div id="fin" class="fin" hidden>
+          <p id="fin-texto"></p>
+          <button id="fin-boton" type="button" class="primary">Descargar la entrega</button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="/__deska/sdk.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
