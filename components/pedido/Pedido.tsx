@@ -213,7 +213,7 @@ export default function Pedido() {
     <div role="radiogroup" aria-label="Plan" className="flex rounded-full bg-ink/70 p-1 backdrop-blur">
       {PLANES.map((p) => (
         <button key={p.id} type="button" role="radio" aria-checked={plan === p.id} onClick={() => setPlan(p.id)}
-          className={`min-h-10 rounded-full px-2.5 text-sm font-semibold transition-colors ${plan === p.id ? "bg-white text-ink" : "text-night-ink/80 hover:text-white"}`}>
+          className={`min-h-11 rounded-full px-2.5 text-sm max-[379px]:px-2 font-semibold transition-colors ${plan === p.id ? "bg-white text-ink" : "text-night-ink/80 hover:text-white"}`}>
           {p.nombre}
         </button>
       ))}
@@ -393,7 +393,7 @@ export default function Pedido() {
                     <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
                       <path d="M4 8h3l2-3h6l2 3h3v11H4z" strokeLinejoin="round" /><circle cx="12" cy="13" r="3.5" />
                     </svg>
-                    Otra foto
+                    <span className="max-[379px]:sr-only">Otra foto</span>
                   </button>
                   {planes}
                 </div>

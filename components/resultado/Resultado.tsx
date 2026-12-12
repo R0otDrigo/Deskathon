@@ -90,7 +90,7 @@ export default function Resultado({ id }: { id: string }) {
     <Marco>
       {/* La ganadora, como cartel */}
       <section aria-labelledby="t-ganadora" className="relative rounded-[28px] bg-ink p-5 pt-6 text-paper shadow-[6px_6px_0_var(--color-pulse)] sm:p-8">
-        <p className="inline-flex items-center gap-2 rounded-full bg-ok px-3 py-1 text-sm font-semibold text-white">
+        <p className="inline-flex items-center gap-2 rounded-full bg-[#14804a] px-3 py-1 text-sm font-semibold text-white">
           <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="3" aria-hidden="true"><path d="m5 12 5 5 9-10" strokeLinecap="round" strokeLinejoin="round" /></svg>
           Lista para publicar
         </p>
@@ -224,7 +224,7 @@ export default function Resultado({ id }: { id: string }) {
       {/* Acciones principales, en la zona del pulgar */}
       <div className="pb-safe fixed inset-x-0 bottom-0 z-40 border-t border-line bg-paper/95 px-4 pt-3 backdrop-blur">
         <div className="mx-auto grid max-w-xl grid-cols-[1.25fr_1fr] gap-2.5">
-          <a href={`/api/peleas/${id}/zip`} download className="flex min-h-14 items-center justify-center gap-2 rounded-2xl bg-pulse px-3 font-display text-lg font-bold text-white shadow-cartel hover:bg-pulse-deep active:translate-x-0.5 active:translate-y-0.5 active:shadow-none">
+          <a href={`/api/peleas/${id}/zip`} download className="flex min-h-14 items-center justify-center gap-2 whitespace-nowrap rounded-2xl bg-pulse px-3 font-display text-base font-bold min-[380px]:text-lg text-white shadow-cartel hover:bg-pulse-deep active:translate-x-0.5 active:translate-y-0.5 active:shadow-none">
             <svg viewBox="0 0 24 24" className="h-6 w-6 shrink-0" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14" strokeLinecap="round" strokeLinejoin="round" /></svg>
             Descargar todo
           </a>
@@ -304,7 +304,7 @@ function Carrusel({ g, n, img }: { g: Pelea["campanas"][number]; n: Pelea["negoc
         {nombres.map((x, i) => (
           <button key={x} type="button" onClick={() => ir(i)} aria-label={`Ver ${x.toLowerCase()}`} aria-current={actual === i ? "true" : undefined}
             className="grid h-12 w-12 place-items-center rounded-full">
-            <span className={`block h-2.5 rounded-full transition-all ${actual === i ? "w-7 bg-pulse" : "w-2.5 bg-ink/25"}`} aria-hidden="true" />
+            <span className={`block h-2.5 rounded-full transition-[width,background-color] ${actual === i ? "w-7 bg-pulse" : "w-2.5 bg-ink/25"}`} aria-hidden="true" />
           </button>
         ))}
       </div>

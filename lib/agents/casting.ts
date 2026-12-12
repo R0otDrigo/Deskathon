@@ -116,11 +116,11 @@ export async function castear(p: Pelea, inv: Investigacion): Promise<Casting> {
     const segs = segmentosDe(p);
     if (p.plan === "empresa") {
       const cuotas = repartir(segs, 8);
-      await aviso(p, "casting", `${quien}: armo 8 compradores repartidos en ${segs.length} segmentos: ${segs.map((s, i) => `${cuotas[i]} de "${s.nombre}"`).join(", ")}.`);
+      await aviso(p, "casting", `${quien}: armo 8 compradores repartidos en ${segs.length} grupos de clientes: ${segs.map((s, i) => `${cuotas[i]} de "${s.nombre}"`).join(", ")}.`);
       const por = await Promise.all(segs.map((s, i) => castSegmento(p, inv, cuotas[i], s, s.id)));
       jurados = por.flatMap((cs, i) => cs.map((c) => armar(c, segs[i])));
     } else {
-      await aviso(p, "casting", `${quien}: armo 6 compradores tipo por cada segmento; de ellos saldrán los 200 del enjambre.`);
+      await aviso(p, "casting", `${quien}: armo 6 compradores tipo por cada grupo de clientes; de ellos saldrán los 200 del enjambre.`);
       const por = await Promise.all(segs.map((s) => castSegmento(p, inv, 6, s, s.id)));
       arquetipos = por.flatMap((cs, i) => cs.map((c) => armar(c, segs[i])));
       // El jurado de los duelos: hasta 8 arquetipos, alternando segmentos.

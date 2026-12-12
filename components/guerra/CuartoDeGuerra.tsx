@@ -104,7 +104,7 @@ export default function CuartoDeGuerra({ id }: { id: string }) {
 
             <Ticker eventos={s.eventos} onVerTodo={() => verPestana("equipo")} />
 
-            <div ref={pestanas} role="tablist" aria-label="Más de la pelea" className="sticky top-[118px] z-20 -mx-4 flex gap-1 bg-night/95 px-4 py-2 backdrop-blur lg:hidden"
+            <div ref={pestanas} role="tablist" aria-label="Más de la pelea" className="sticky top-[calc(109px+max(0.75rem,env(safe-area-inset-top)))] z-20 -mx-4 flex gap-1 bg-night/95 px-4 py-2 backdrop-blur lg:hidden"
               onKeyDown={(e) => {
                 if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
                 const i = tabs.findIndex((t) => t.id === pestana);
@@ -180,7 +180,7 @@ function Cabecera({ s, pelea, modo }: { s: EstadoGuerra; pelea: Pelea | null; mo
       <div className="mx-auto flex max-w-[1400px] items-center gap-3 px-4 pb-2 lg:px-6">
         <Logo oscuro />
         {enVivo && (
-          <span className="flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-pulse px-2.5 py-0.5 text-xs font-bold text-white">
+          <span className="flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-pulse-deep px-2.5 py-0.5 text-xs font-bold text-white">
             <span className="beat inline-block h-1.5 w-1.5 rounded-full bg-white" aria-hidden="true" /> En vivo
           </span>
         )}
@@ -200,7 +200,7 @@ function Cabecera({ s, pelea, modo }: { s: EstadoGuerra; pelea: Pelea | null; mo
             const hecha = i < actual, ahora = i === actual && !fallida, parada = fallida && i === actual;
             return (
               <li key={f.id} aria-current={ahora ? "step" : undefined}
-                className={`min-w-0 text-center text-[11px] font-semibold leading-none sm:text-xs ${ahora ? "text-night-ink" : parada ? "text-pulse" : hecha ? "text-night-soft" : "text-night-soft/60"}`}>
+                className={`min-w-0 text-center text-[11px] font-semibold leading-none max-[379px]:text-[10px] max-[379px]:tracking-tight sm:text-xs ${ahora ? "text-night-ink" : parada ? "text-pulse" : hecha ? "text-night-soft" : "text-night-soft/60"}`}>
                 <span className={`mb-1.5 block h-1.5 rounded-full ${ahora ? "beat bg-pulse" : parada ? "bg-pulse/40" : hecha ? "bg-night-soft" : "bg-night-line"}`} aria-hidden="true" />
                 <span className="block truncate">{f.nombre}</span>
                 <span className="sr-only">{hecha ? ", hecho" : ahora ? ", ahora" : parada ? ", se detuvo aquí" : ""}</span>
@@ -615,7 +615,7 @@ function PiezaEnRevision({ id, formato, nombre, intentos }: { id: string; format
           </motion.span>
         )}
         {ultima.estado === "aprobada" && (
-          <span className="absolute right-1.5 top-1.5 rounded-full bg-ok px-2 py-0.5 text-xs font-bold text-white">Aprobada</span>
+          <span className="absolute right-1.5 top-1.5 rounded-full bg-[#14804a] px-2 py-0.5 text-xs font-bold text-white">Aprobada</span>
         )}
         {ultima.estado === "pendiente" && <span className="absolute inset-x-0 bottom-0 h-1 animate-pulse bg-sol" aria-hidden="true" />}
         {rechazada && !viendoRechazo && (
@@ -668,7 +668,7 @@ function PanelJurado({ s, letra, segmentos }: { s: EstadoGuerra; letra: Letra; s
       {votos.length === 0 ? (
         <p className="text-sm text-night-soft">Todavía nadie vota. Cada voto llega con su razón y su prueba.</p>
       ) : (
-        <ol className="space-y-3 lg:max-h-[52dvh] lg:overflow-y-auto lg:pr-1">
+        <ol className="relative space-y-3 lg:max-h-[52dvh] lg:overflow-y-auto lg:pr-1">
           <AnimatePresence initial={false}>
             {votos.slice(0, 30).map((v) => <BurbujaVoto key={`${v.jurado}-${v.a}-${v.b}-${v.ronda}`} v={v} j={s.jurados[v.jurado]} letra={letra} titular={s.campanas[v.ganadora]?.titular} />)}
           </AnimatePresence>

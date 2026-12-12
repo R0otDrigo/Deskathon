@@ -225,7 +225,7 @@ export async function reportePdf(pelea: Pelea): Promise<Uint8Array> {
     parrafo(cuando, { max: 3 });
   }
 
-  if (pelea.plan === "agencia" && pelea.enjambre?.length && seccion("Lo que dijo el enjambre por segmento")) {
+  if (pelea.plan === "agencia" && pelea.enjambre?.length && seccion("Lo que dijo el enjambre por grupo de clientes")) {
     for (const s of pelea.segmentos ?? []) {
       if (!hay(14)) break;
       const celdas = pelea.enjambre.filter((e) => e.segmento === s.id);

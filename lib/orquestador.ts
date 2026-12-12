@@ -193,7 +193,7 @@ async function orquestar(p: Pelea) {
       }
       p.ganadoraPorSegmento = porSeg;
       const txt = segs.filter((s) => porSeg[s.id]).map((s) => `${s.nombre}: "${p.campanas.find((c) => c.id === porSeg[s.id])?.titular}"`).join(" · ");
-      if (txt) await aviso(p, "orquestador", `${NOMBRE.orquestador}: la preferida por segmento → ${txt}.`, 500, 1000);
+      if (txt) await aviso(p, "orquestador", `${NOMBRE.orquestador}: la preferida por grupo de clientes → ${txt}.`, 500, 1000);
     }
   });
 
