@@ -149,7 +149,7 @@ async function lanzar() {
       plan: "negocio", foto: await fotoEjemplo(), fotoRecortada: true,
       negocio: { nombre: "Juguería Doña Rosa", rubro: "Jugos", producto: "Jugo de papaya con naranja", precio: "S/ 6", distrito: "Comas", objetivo: "mas_clientes", nota: "Quiero más clientes en la mañana." },
     };
-    const r = await fetch(`${base}/api/peleas`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    const r = await fetch(`${base}/api/peleas`, { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify(body) });
     const j = await r.json().catch(() => ({}));
     if (!r.ok || !j.id) throw new Error(j.error || "No pudimos empezar la pelea.");
     await deska.storage.set("ultima", j.id).catch(() => {});
