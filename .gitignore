@@ -48,3 +48,4 @@ next-env.d.ts
 /video/.venv/
 /video/build/
 /video/scripts/node_modules/
+__pycache__/
