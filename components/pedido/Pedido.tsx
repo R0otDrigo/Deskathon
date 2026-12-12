@@ -471,8 +471,8 @@ export default function Pedido() {
 function Cartel({ foto, nombre, producto, precio, distrito }: { foto: Foto; nombre: string; producto: string; precio: string; distrito: string }) {
   const firma = [nombre.trim(), distrito.trim()].filter(Boolean).join(", ");
   return (
-    <div className="relative flex min-h-0 flex-1 flex-col items-center px-4 pb-6 pt-3">
-      <motion.div key={foto.vista} className="relative flex min-h-0 w-full flex-1 items-center justify-center"
+    <div className="relative flex min-h-0 flex-1 flex-col items-center px-4 pb-4 pt-3">
+      <motion.div key={foto.vista} className="relative flex min-h-24 w-full flex-1 items-center justify-center"
         initial={{ scale: 1.6, rotate: -14, opacity: 0 }} animate={{ scale: 1, rotate: -4, opacity: 1 }}
         transition={{ type: "spring", stiffness: 420, damping: 17 }}>
         <img src={foto.vista} alt={producto ? `Foto de ${producto}` : "Foto de tu producto"}
@@ -490,7 +490,7 @@ function Cartel({ foto, nombre, producto, precio, distrito }: { foto: Foto; nomb
         </motion.p>
       )}
 
-      <div className="mt-3 w-full text-center [@media(max-height:640px)]:hidden" aria-live="polite">
+      <div className="mt-2 w-full shrink-0 text-center [@media(max-height:640px)]:hidden" aria-live="polite">
         {foto.limpiando ? (
           <div className="mx-auto flex w-fit items-center gap-2 rounded-full bg-white/10 px-4 py-2 font-semibold text-night-ink">
             <LineaPulso className="h-5 w-12 text-sol" />
@@ -498,8 +498,8 @@ function Cartel({ foto, nombre, producto, precio, distrito }: { foto: Foto; nomb
           </div>
         ) : producto.trim() ? (
           <>
-            <p className="font-poster line-clamp-2 text-[2.75rem] uppercase text-white">{producto}</p>
-            {firma && <p className="mt-1 font-semibold text-night-soft">{firma}</p>}
+            <p className="font-poster truncate pt-1 text-[2.2rem] uppercase text-white" style={{ lineHeight: 1.08 }}>{producto}</p>
+            {firma && <p className="mt-1 truncate font-semibold text-night-soft [@media(max-height:780px)]:hidden">{firma}</p>}
           </>
         ) : (
           <p className="font-semibold text-night-soft">{foto.recortada ? "Foto lista, fondo limpio" : "Foto lista, usaremos tu foto completa"}</p>

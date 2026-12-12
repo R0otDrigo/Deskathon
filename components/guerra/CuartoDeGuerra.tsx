@@ -180,8 +180,8 @@ function Cabecera({ s, pelea, modo }: { s: EstadoGuerra; pelea: Pelea | null; mo
       <div className="mx-auto flex max-w-[1400px] items-center gap-3 px-4 pb-2 lg:px-6">
         <Logo oscuro />
         {enVivo && (
-          <span className="flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-pulse-deep px-2.5 py-0.5 text-xs font-bold text-white">
-            <span className="beat inline-block h-1.5 w-1.5 rounded-full bg-white" aria-hidden="true" /> En vivo
+          <span className="flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-pulse-deep px-2.5 py-0.5 max-sm:h-5 max-sm:px-[7px] text-xs font-bold text-white">
+            <span className="beat inline-block h-1.5 w-1.5 rounded-full bg-white" aria-hidden="true" /><span className="max-sm:sr-only">En vivo</span>
           </span>
         )}
         <div className="ml-auto flex min-w-0 items-center gap-2.5">
