@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pulso Consejo</title>
+  <link rel="stylesheet" href="app.css">
+  <script src="/__deska/sdk.js"></script>
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <header class="cabeza">
+    <div class="titulo">
+      <h1 id="pregunta">Pulso Consejo</h1>
+      <div class="avance">
+        <span class="estado" id="estado"><i class="punto"></i><span id="estado-texto">Sin decisión</span></span>
+        <div class="barra" role="progressbar" aria-labelledby="progreso" id="barra" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0"><i id="barra-relleno"></i></div>
+        <span id="progreso" class="progreso">0 de 0 evaluaciones</span>
+      </div>
+    </div>
+    <div class="botones">
+      <button type="button" class="primario" id="b-ejemplo">Cargar ejemplo</button>
+      <button type="button" id="b-simular">Simular evaluaciones</button>
+      <button type="button" id="b-deshacer">Deshacer última evaluación</button>
+      <button type="button" class="discreto" id="b-reiniciar">Empezar otra</button>
+    </div>
+  </header>
+
+  <p class="aviso" id="aviso" role="status" aria-live="polite"></p>
+
+  <main class="tablero" id="tablero">
+    <section class="bloque ranking-bloque" aria-labelledby="t-ranking">
+      <h2 id="t-ranking">Ranking general</h2>
+      <ol class="ranking" id="ranking"></ol>
+      <p class="nota">Puntaje de 0 a 100: promedio de lo que dio cada rol según su rúbrica.</p>
+    </section>
+
+    <section class="bloque matriz-bloque" aria-labelledby="t-matriz">
+      <h2 id="t-matriz">Cómo ve cada rol las opciones</h2>
+      <div class="matriz-scroll"><table class="matriz" id="matriz"></table></div>
+      <p class="leyenda">Más intenso es mejor. El borde marca la favorita de cada rol.</p>
+    </section>
+
+    <section class="bloque cierre" id="cierre" aria-live="polite"></section>
+
+    <section class="bloque feed-bloque" aria-labelledby="t-feed">
+      <h2 id="t-feed">Lo que va votando el consejo</h2>
+      <ol class="feed" id="feed"></ol>
+    </section>
+  </main>
+
+  <section class="vacio" id="vacio" hidden>
+    <h2>Arma un consejo para decidir</h2>
+    <p>Pídele a tus agentes que creen una decisión con 2 a 6 opciones, o carga el ejemplo del checkout para ver cómo funciona.</p>
+  </section>
+
+  <details class="ayuda" id="ayuda">
+    <summary>Cómo pedírselo a tus agentes</summary>
+    <div class="ayuda-cuerpo">
+      <p>Abre una tarea por rol. Cada agente toma un rol y trabaja en paralelo con los demás.</p>
+      <div class="ayuda-fila">
+        <label for="rol-prompt">Rol</label>
+        <select id="rol-prompt"></select>
+        <button type="button" id="b-copiar">Copiar texto</button>
+      </div>
+      <textarea id="prompt" rows="3" readonly></textarea>
+    </div>
+  </details>
+</body>
+</html>

@@ -1,0 +1,950 @@
+{
+  "schema": 1,
+  "id": "pulso-consejo",
+  "name": "Pulso Consejo",
+  "version": "1.0.0",
+  "description": "Un consejo de agentes con roles evalúa opciones con sus skills y llega a un acuerdo.",
+  "author": "Equipo Pulso",
+  "icon": "icon.svg",
+  "category": "productivity",
+  "sdk": 8,
+  "permissions": [
+    "agent"
+  ],
+  "agent": {
+    "summary": "Consejo de decisión: los agentes evalúan opciones por rol con rúbricas y acuerdan la mejor.",
+    "actions": [
+      {
+        "name": "crear_decision",
+        "description": "Crea una decisión nueva con 2 a 6 opciones y 3 a 8 roles (si no das roles: usuario-nuevo, frontend, backend, ux-diseno, producto). Arma una evaluación por cada par de opciones y cada rol. La decisión anterior pasa al historial.",
+        "kind": "write",
+        "input": {
+          "type": "object",
+          "properties": {
+            "pregunta": {
+              "type": "string",
+              "maxLength": 300
+            },
+            "contexto": {
+              "type": "string",
+              "maxLength": 2000
+            },
+            "opciones": {
+              "type": "array",
+              "maxItems": 6,
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "maxLength": 40
+                  },
+                  "titulo": {
+                    "type": "string",
+                    "maxLength": 120
+                  },
+                  "descripcion": {
+                    "type": "string",
+                    "maxLength": 1000
+                  }
+                },
+                "required": [
+                  "id",
+                  "titulo"
+                ]
+              }
+            },
+            "roles": {
+              "type": "array",
+              "maxItems": 8,
+              "items": {
+                "type": "string",
+                "maxLength": 40,
+                "enum": [
+                  "usuario-nuevo",
+                  "usuario-experto",
+                  "frontend",
+                  "backend",
+                  "ux-diseno",
+                  "marketing",
+                  "producto",
+                  "seguridad"
+                ]
+              }
+            }
+          },
+          "required": [
+            "pregunta",
+            "opciones"
+          ]
+        }
+      },
+      {
+        "name": "leer_roles",
+        "description": "Lee los 8 roles del consejo con su skill: criterios con peso (suman 1) y preguntas guía. Úsalo para elegir roles antes de crear una decisión.",
+        "kind": "read",
+        "input": {
+          "type": "object",
+          "properties": {}
+        },
+        "output": {
+          "type": "object",
+          "properties": {
+            "roles": {
+              "type": "array",
+              "maxItems": 8,
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "maxLength": 40
+                  },
+                  "nombre": {
+                    "type": "string",
+                    "maxLength": 60
+                  },
+                  "icono": {
+                    "type": "string",
+                    "maxLength": 8
+                  }
+                },
+                "required": [
+                  "id",
+                  "nombre",
+                  "icono"
+                ]
+              }
+            },
+            "criterios": {
+              "type": "array",
+              "maxItems": 40,
+              "items": {
+                "type": "object",
+                "properties": {
+                  "rol": {
+                    "type": "string",
+                    "maxLength": 40
+                  },
+                  "id": {
+                    "type": "string",
+                    "maxLength": 40
+                  },
+                  "nombre": {
+                    "type": "string",
+                    "maxLength": 80
+                  },
+                  "peso": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  }
+                },
+                "required": [
+                  "rol",
+                  "id",
+                  "nombre",
+                  "peso"
+                ]
+              }
+            },
+            "preguntas": {
+              "type": "array",
+              "maxItems": 40,
+              "items": {
+                "type": "object",
+                "properties": {
+                  "rol": {
+                    "type": "string",
+                    "maxLength": 40
+                  },
+                  "texto": {
+                    "type": "string",
+                    "maxLength": 200
+                  }
+                },
+                "required": [
+                  "rol",
+                  "texto"
+                ]
+              }
+            }
+          },
+          "required": [
+            "roles",
+            "criterios",
+            "preguntas"
+          ]
+        }
+      },
+      {
+        "name": "leer_siguiente_evaluacion",
+        "description": "Da el siguiente duelo A contra B por evaluar. Pasa rol para trabajar solo ese rol en paralelo con otros agentes. Ponte en el rol indicado. Si tienes una skill instalada relacionada con ese rol (por ejemplo, de diseño frontend), úsala antes de evaluar. Si hayEvaluacion es false, no quedan.",
+        "kind": "read",
+        "input": {
+          "type": "object",
+          "properties": {
+            "rol": {
+              "type": "string",
+              "maxLength": 40,
+              "enum": [
+                "usuario-nuevo",
+                "usuario-experto",
+                "frontend",
+                "backend",
+                "ux-diseno",
+                "marketing",
+                "producto",
+                "seguridad"
+              ]
+            }
+          }
+        },
+        "output": {
+          "type": "object",
+          "properties": {
+            "hayEvaluacion": {
+              "type": "boolean"
+            },
+            "decisionId": {
+              "type": "string",
+              "maxLength": 40
+            },
+            "evaluacionId": {
+              "type": "string",
+              "maxLength": 20
+            },
+            "pregunta": {
+              "type": "string",
+              "maxLength": 300
+            },
+            "contexto": {
+              "type": "string",
+              "maxLength": 2000
+            },
+            "rol": {
+              "type": "string",
+              "maxLength": 40
+            },
+            "rolNombre": {
+              "type": "string",
+              "maxLength": 60
+            },
+            "criterios": {
+              "type": "array",
+              "maxItems": 8,
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "maxLength": 40
+                  },
+                  "nombre": {
+                    "type": "string",
+                    "maxLength": 80
+                  },
+                  "peso": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  }
+                },
+                "required": [
+                  "id",
+                  "nombre",
+                  "peso"
+                ]
+              }
+            },
+            "preguntas": {
+              "type": "array",
+              "maxItems": 5,
+              "items": {
+                "type": "string",
+                "maxLength": 200
+              }
+            },
+            "a": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "maxLength": 40
+                },
+                "titulo": {
+                  "type": "string",
+                  "maxLength": 120
+                },
+                "descripcion": {
+                  "type": "string",
+                  "maxLength": 1000
+                }
+              },
+              "required": [
+                "id",
+                "titulo"
+              ]
+            },
+            "b": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "maxLength": 40
+                },
+                "titulo": {
+                  "type": "string",
+                  "maxLength": 120
+                },
+                "descripcion": {
+                  "type": "string",
+                  "maxLength": 1000
+                }
+              },
+              "required": [
+                "id",
+                "titulo"
+              ]
+            },
+            "restantes": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000
+            },
+            "mensaje": {
+              "type": "string",
+              "maxLength": 200
+            }
+          },
+          "required": [
+            "hayEvaluacion",
+            "restantes",
+            "mensaje"
+          ]
+        }
+      },
+      {
+        "name": "evaluar",
+        "description": "Guarda tu juicio de un duelo. En puntajes.a y puntajes.b pon una nota entera de 1 a 5 para cada criterio de la skill del rol (todos y solo esos ids). Elige ganador a o b y explica en razon (máx. 240) los criterios que decidieron.",
+        "kind": "write",
+        "input": {
+          "type": "object",
+          "properties": {
+            "evaluacionId": {
+              "type": "string",
+              "maxLength": 20
+            },
+            "rol": {
+              "type": "string",
+              "maxLength": 40,
+              "enum": [
+                "usuario-nuevo",
+                "usuario-experto",
+                "frontend",
+                "backend",
+                "ux-diseno",
+                "marketing",
+                "producto",
+                "seguridad"
+              ]
+            },
+            "puntajes": {
+              "type": "object",
+              "properties": {
+                "a": {
+                  "type": "object",
+                  "properties": {
+                    "claridad": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 5
+                    },
+                    "pasos": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 5
+                    },
+                    "confianza": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 5
+                    },
+                    "rapidez": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 5
+                    },
+                    "control": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 5
+                    },
+                    "consistencia": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 5
+                    },
+                    "accesibilidad": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 5
+                    },
+                    "rendimiento": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 5
+                    },
+                    "consistencia_visual": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 5
+                    },
+                    "mantenibilidad": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 5
+                    },
+                    "simplicidad": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 5
+                    },
+                    "escalabilidad": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 5
+                    },
+                    "confiabilidad": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 5
+                    },
+                    "costo_operacion": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 5
+                    },
+                    "jerarquia": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 5
+                    },
+                    "friccion": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 5
+                    },
+                    "estados_errores": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 5
+                    },
+                    "estetica": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 5
+                    },
+                    "claridad_mensaje": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 5
+                    },
+                    "diferenciacion": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 5
+                    },
+                    "conversion": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 5
+                    },
+                    "impacto": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 5
+                    },
+                    "esfuerzo": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 5
+                    },
+                    "riesgo": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 5
+                    },
+                    "superficie_ataque": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 5
+                    },
+                    "manejo_datos": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 5
+                    },
+                    "auditable": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 5
+                    }
+                  }
+                },
+                "b": {
+                  "type": "object",
+                  "properties": {
+                    "claridad": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 5
+                    },
+                    "pasos": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 5
+                    },
+                    "confianza": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 5
+                    },
+                    "rapidez": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 5
+                    },
+                    "control": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 5
+                    },
+                    "consistencia": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 5
+                    },
+                    "accesibilidad": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 5
+                    },
+                    "rendimiento": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 5
+                    },
+                    "consistencia_visual": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 5
+                    },
+                    "mantenibilidad": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 5
+                    },
+                    "simplicidad": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 5
+                    },
+                    "escalabilidad": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 5
+                    },
+                    "confiabilidad": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 5
+                    },
+                    "costo_operacion": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 5
+                    },
+                    "jerarquia": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 5
+                    },
+                    "friccion": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 5
+                    },
+                    "estados_errores": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 5
+                    },
+                    "estetica": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 5
+                    },
+                    "claridad_mensaje": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 5
+                    },
+                    "diferenciacion": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 5
+                    },
+                    "conversion": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 5
+                    },
+                    "impacto": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 5
+                    },
+                    "esfuerzo": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 5
+                    },
+                    "riesgo": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 5
+                    },
+                    "superficie_ataque": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 5
+                    },
+                    "manejo_datos": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 5
+                    },
+                    "auditable": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 5
+                    }
+                  }
+                }
+              },
+              "required": [
+                "a",
+                "b"
+              ]
+            },
+            "ganador": {
+              "type": "string",
+              "maxLength": 1,
+              "enum": [
+                "a",
+                "b"
+              ]
+            },
+            "razon": {
+              "type": "string",
+              "maxLength": 240
+            }
+          },
+          "required": [
+            "evaluacionId",
+            "rol",
+            "puntajes",
+            "ganador",
+            "razon"
+          ]
+        }
+      },
+      {
+        "name": "leer_desacuerdo",
+        "description": "Revisa si el consejo está dividido: ninguna opción es favorita de la mayoría de roles, o las dos primeras están a menos de 5 % en el puntaje general. Devuelve qué prefiere cada rol y por qué. Úsalo antes de proponer un acuerdo.",
+        "kind": "read",
+        "input": {
+          "type": "object",
+          "properties": {}
+        },
+        "output": {
+          "type": "object",
+          "properties": {
+            "hayDesacuerdo": {
+              "type": "boolean"
+            },
+            "opcionesEnDisputa": {
+              "type": "array",
+              "maxItems": 6,
+              "items": {
+                "type": "string",
+                "maxLength": 40
+              }
+            },
+            "posiciones": {
+              "type": "array",
+              "maxItems": 8,
+              "items": {
+                "type": "object",
+                "properties": {
+                  "rol": {
+                    "type": "string",
+                    "maxLength": 40
+                  },
+                  "prefiere": {
+                    "type": "string",
+                    "maxLength": 40
+                  },
+                  "razonPrincipal": {
+                    "type": "string",
+                    "maxLength": 240
+                  }
+                },
+                "required": [
+                  "rol",
+                  "prefiere",
+                  "razonPrincipal"
+                ]
+              }
+            }
+          },
+          "required": [
+            "hayDesacuerdo",
+            "opcionesEnDisputa",
+            "posiciones"
+          ]
+        }
+      },
+      {
+        "name": "proponer_acuerdo",
+        "description": "Cierra la decisión cuando ya no quedan evaluaciones: elige una opción, pon 1 a 5 condiciones que atiendan a los roles que no la preferían, nombra los roles que ceden y justifica. Da conflict si faltan evaluaciones o ya hay acuerdo.",
+        "kind": "write",
+        "input": {
+          "type": "object",
+          "properties": {
+            "opcionElegida": {
+              "type": "string",
+              "maxLength": 40
+            },
+            "condiciones": {
+              "type": "array",
+              "maxItems": 5,
+              "items": {
+                "type": "string",
+                "maxLength": 200
+              }
+            },
+            "rolesQueCeden": {
+              "type": "array",
+              "maxItems": 8,
+              "items": {
+                "type": "string",
+                "maxLength": 40,
+                "enum": [
+                  "usuario-nuevo",
+                  "usuario-experto",
+                  "frontend",
+                  "backend",
+                  "ux-diseno",
+                  "marketing",
+                  "producto",
+                  "seguridad"
+                ]
+              }
+            },
+            "justificacion": {
+              "type": "string",
+              "maxLength": 600
+            }
+          },
+          "required": [
+            "opcionElegida",
+            "condiciones",
+            "justificacion"
+          ]
+        }
+      },
+      {
+        "name": "leer_resultado",
+        "description": "Lee el estado de la decisión: ranking con Elo y puntaje ponderado 0-100, la matriz rol por opción, el acuerdo si existe y las disidencias. Si no hay acuerdo, el campo acuerdo no aparece.",
+        "kind": "read",
+        "input": {
+          "type": "object",
+          "properties": {}
+        },
+        "output": {
+          "type": "object",
+          "properties": {
+            "pregunta": {
+              "type": "string",
+              "maxLength": 300
+            },
+            "estado": {
+              "type": "string",
+              "maxLength": 20,
+              "enum": [
+                "sin-decision",
+                "evaluando",
+                "en-desacuerdo",
+                "por-acordar",
+                "acordada"
+              ]
+            },
+            "total": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000
+            },
+            "hechas": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000
+            },
+            "ranking": {
+              "type": "array",
+              "maxItems": 6,
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "maxLength": 40
+                  },
+                  "titulo": {
+                    "type": "string",
+                    "maxLength": 120
+                  },
+                  "elo": {
+                    "type": "number"
+                  },
+                  "puntajePonderado": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 100
+                  }
+                },
+                "required": [
+                  "id",
+                  "titulo",
+                  "elo",
+                  "puntajePonderado"
+                ]
+              }
+            },
+            "matriz": {
+              "type": "array",
+              "maxItems": 48,
+              "items": {
+                "type": "object",
+                "properties": {
+                  "rol": {
+                    "type": "string",
+                    "maxLength": 40
+                  },
+                  "opcion": {
+                    "type": "string",
+                    "maxLength": 40
+                  },
+                  "puntaje": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 100
+                  }
+                },
+                "required": [
+                  "rol",
+                  "opcion",
+                  "puntaje"
+                ]
+              }
+            },
+            "acuerdo": {
+              "type": "object",
+              "properties": {
+                "opcionElegida": {
+                  "type": "string",
+                  "maxLength": 40
+                },
+                "condiciones": {
+                  "type": "array",
+                  "maxItems": 5,
+                  "items": {
+                    "type": "string",
+                    "maxLength": 200
+                  }
+                },
+                "rolesQueCeden": {
+                  "type": "array",
+                  "maxItems": 8,
+                  "items": {
+                    "type": "string",
+                    "maxLength": 40
+                  }
+                },
+                "justificacion": {
+                  "type": "string",
+                  "maxLength": 600
+                }
+              },
+              "required": [
+                "opcionElegida",
+                "condiciones",
+                "rolesQueCeden",
+                "justificacion"
+              ]
+            },
+            "disidencias": {
+              "type": "array",
+              "maxItems": 8,
+              "items": {
+                "type": "object",
+                "properties": {
+                  "rol": {
+                    "type": "string",
+                    "maxLength": 40
+                  },
+                  "razon": {
+                    "type": "string",
+                    "maxLength": 240
+                  }
+                },
+                "required": [
+                  "rol",
+                  "razon"
+                ]
+              }
+            }
+          },
+          "required": [
+            "pregunta",
+            "estado",
+            "total",
+            "hechas",
+            "ranking",
+            "matriz",
+            "disidencias"
+          ]
+        }
+      },
+      {
+        "name": "reiniciar",
+        "description": "Guarda la decisión actual en el historial y deja el consejo vacío para empezar otra. Úsalo solo si el usuario lo pide.",
+        "kind": "write",
+        "input": {
+          "type": "object",
+          "properties": {}
+        }
+      }
+    ]
+  },
+  "contributes": {
+    "panel": {
+      "entry": "index.html",
+      "size": {
+        "width": 1000,
+        "height": 720
+      }
+    }
+  }
+}
