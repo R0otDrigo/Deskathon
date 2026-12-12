@@ -144,8 +144,11 @@ async function orquestar(p: Pelea) {
     await Promise.all(finalistas.map(async (c, i) => {
       await pausa(400, 2200);
       const r = await refinar(p, c, p.votos, p.jurados);
-      Object.assign(c, { concepto: r.concepto, titular: r.titular, copy: r.copy, cta: r.cta, visual: r.visual, cambios: r.cambios });
-      await decir(p, "refinador", "campana.refinada", `${NOMBRE.refinador}: mejoré "${c.titular}". ${r.cambios[i % r.cambios.length]}`, { campana: { ...c } }, 800, 1600);
+      // El cambio que se anuncia va primero: es el que muestra la tarjeta (así no se repite el mismo en las 3).
+      const k = i % r.cambios.length;
+      const cambios = [...r.cambios.slice(k), ...r.cambios.slice(0, k)];
+      Object.assign(c, { concepto: r.concepto, titular: r.titular, copy: r.copy, cta: r.cta, visual: r.visual, cambios });
+      await decir(p, "refinador", "campana.refinada", `${NOMBRE.refinador}: mejoré "${c.titular}". ${cambios[0]}`, { campana: { ...c } }, 800, 1600);
     }));
   });
 

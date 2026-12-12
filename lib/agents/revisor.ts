@@ -18,7 +18,9 @@ export async function revisar(
   const n = p.negocio;
   const problemas = await chequeoPieza(p, c, formato, plantilla, intento);
   let motivo = problemas.join("; ");
+  let sinVision = false;
   if (!motivo) {
+    // Si el modelo no acepta imágenes o no responde, la pieza no se traba: quedan los chequeos medibles.
     const v = await llmJson({
       schema: esquema,
       temperature: 0.1,
@@ -33,13 +35,15 @@ Si todo está bien: aprobada true y motivo "". Si no: aprobada false y un motivo
 Responde solo con JSON con este esquema exacto:
 {"aprobada":boolean,"motivo":string}`,
       demo: () => ({ aprobada: true, motivo: "" }),
-    });
+    }).catch((e) => { console.error("[revisor] sin revisión visual:", e); sinVision = true; return { aprobada: true, motivo: "" }; });
     if (!v.aprobada) motivo = v.motivo || "algo no se lee bien";
   }
   const quien = NOMBRE.revisor;
   const pieza = NOMBRE_FORMATO[formato];
   if (!motivo) {
-    await decir(p, "revisor", "revisor.aprobada", `${quien}: apruebo ${pieza}. Precio y nombre exactos, todo se lee.`, { formato, intento }, 250, 600);
+    await decir(p, "revisor", "revisor.aprobada", sinVision
+      ? `${quien}: apruebo ${pieza} por sus medidas: el texto entra y tiene buen contraste. Esta vez no pude mirar la imagen.`
+      : `${quien}: apruebo ${pieza}. Precio y nombre exactos, todo se lee.`, { formato, intento }, 250, 600);
     return { aprobada: true };
   }
   if (intento >= MAX_INTENTOS) {

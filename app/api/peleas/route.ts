@@ -32,8 +32,9 @@ export async function POST(req: Request) {
   try { json = await req.json(); } catch { return Response.json({ error: "No pudimos leer el pedido. Inténtalo otra vez." }, { status: 400 }); }
   const r = Cuerpo.safeParse(json);
   if (!r.success) {
+    // Solo la foto trae mensajes propios en español; el resto de mensajes de Zod son técnicos y en inglés.
     const i = r.error.issues[0];
-    return Response.json({ error: `Revisa ${i.path.join(".") || "el pedido"}: ${i.message}` }, { status: 400 });
+    return Response.json({ error: i.path[0] === "foto" ? i.message : "Revisa los datos de tu negocio y prueba otra vez." }, { status: 400 });
   }
   const b = r.data;
   // El precio se guarda tal cual lo dio el dueño; solo se antepone "S/" si escribió solo el número.

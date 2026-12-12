@@ -2,7 +2,7 @@
 import { z } from "zod";
 import { llmJson } from "../llm";
 import type { Campana, EnjambreCelda, Jurado, Pelea, Segmento } from "../types";
-import { aviso, ctxNegocio, decir, DISTRITOS, elegir, enParalelo, palabras, recortar, rng, segmentosDe } from "./comun";
+import { aviso, ctxNegocio, decir, DISTRITOS, elegir, enParalelo, palabras, pausa, recortar, rng, segmentosDe } from "./comun";
 import { repartir } from "./casting";
 import { gusto } from "./jurado";
 
@@ -87,11 +87,12 @@ export async function correrEnjambre(p: Pelea, arquetipos: Jurado[], finalistas:
   const segs = segmentosDe(p);
   const perfiles = generarPerfiles(p, arquetipos, segs);
   const nombreSeg = (id: string) => segs.find((s) => s.id === id)?.nombre ?? id;
-  await aviso(p, "enjambre", `Enjambre: ${perfiles.length} compradores (variaciones de los ${arquetipos.length} tipos) van a opinar sobre las ${finalistas.length} finalistas, de 20 en 20.`);
+  await aviso(p, "enjambre", `${perfiles.length} compradores (variaciones de los ${arquetipos.length} tipos) van a opinar sobre las ${finalistas.length} finalistas, de 20 en 20.`);
   const celdas: EnjambreCelda[] = segs.flatMap((s) => finalistas.map((c) => ({ segmento: s.id, campana: c.id, votos: 0 })));
   let evaluados = 0;
   const lotes = Array.from({ length: Math.ceil(perfiles.length / LOTE) }, (_, i) => perfiles.slice(i * LOTE, (i + 1) * LOTE));
   await enParalelo(lotes, 5, async (lote) => {
+    await pausa(300, 2500); // en demo los lotes no llegan todos juntos: el contador sube de 20 en 20
     const votos = await evaluarLote(p, lote, finalistas, arquetipos);
     for (const v of votos) {
       const c = celdas.find((x) => x.segmento === v.perfil.segmento && x.campana === v.campana);

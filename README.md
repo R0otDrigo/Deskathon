@@ -83,7 +83,7 @@ Sin claves, Pulso corre en **modo demo**: los agentes responden con contenido ge
 ### Desplegar en Vercel
 
 1. Importa el repo en Vercel.
-2. Agrega Upstash Redis desde el Marketplace (crea `KV_REST_API_URL` y `KV_REST_API_TOKEN`).
+2. Agrega Upstash Redis desde el Marketplace (crea `KV_REST_API_URL` y `KV_REST_API_TOKEN`). Es obligatorio: en Vercel el disco no se guarda ni se comparte entre funciones, así que sin Redis la pelea no se puede crear ni seguir en vivo.
 3. Agrega las claves de modelo y Tavily, y `NEXT_PUBLIC_APP_URL`.
 
 ## Estructura

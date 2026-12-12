@@ -50,7 +50,7 @@ export async function chequeoPieza(
 
   if (pl.copy && pl.copyTexto) {
     const c = medir(pl.copy, pl.copyTexto, corr, true);
-    if (c.sobra) out.push(`El texto no entra en ${en}: le faltan ${lin(c.sobra)} de espacio`);
+    if (c.sobra) out.push(`El texto no entra en ${en}: le falta${c.sobra === 1 ? "" : "n"} ${lin(c.sobra)} de espacio`);
     if (c.size < MIN_TEXTO[formato]) out.push(`La letra del texto queda en ${Math.round(c.size)} px, muy chica para ${en}`);
   }
   for (const p of pl.contrastes) {

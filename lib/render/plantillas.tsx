@@ -43,7 +43,10 @@ const hexOk = (c?: string) => !!c && /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(c);
 /** En correcciones, si el texto no llega al mínimo cambia a blanco o tinta (el que más contraste dé). */
 function legible(texto: string, fondo: string, min: number, corr: boolean): string {
   if (!corr || contraste(texto, fondo) >= min) return texto;
-  return contraste(BLANCO, fondo) >= contraste(INK, fondo) ? BLANCO : INK;
+  const mejor = contraste(BLANCO, fondo) >= contraste(INK, fondo) ? BLANCO : INK;
+  // Con fondos de tono medio ni blanco ni tinta llegan: negro puro siempre da al menos 4.5:1 frente a blanco.
+  if (contraste(mejor, fondo) >= min) return mejor;
+  return contraste(BLANCO, fondo) >= contraste("#000000", fondo) ? BLANCO : "#000000";
 }
 
 // ---------- datos ----------
@@ -237,12 +240,13 @@ function pulso(x: Ctx): Plan {
   const fondo = d.colores[0] ?? CORAL;
   const tinta = legible(INK, fondo, 4.5, corr);
   const placa = d.colores[1] ?? CREMA;
-  const placaTinta = legible(INK, placa, 4.5, corr);
+  const placaTinta = legible(INK, placa, 3, corr);
+  const precioTinta = legible(placa, INK, 3, corr);
   const contrastes: Par[] = [
     { que: "El titular", texto: tinta, fondo, min: 3 },
     { que: "El nombre del negocio", texto: tinta, fondo, min: 4.5 },
-    { que: "El precio", texto: placa, fondo: INK, min: 3 },
-    { que: "El botón", texto: placaTinta, fondo: placa, min: 4.5 },
+    { que: "El precio", texto: precioTinta, fondo: INK, min: 3 },
+    { que: "El botón", texto: placaTinta, fondo: placa, min: 3 }, // letra grande y gruesa: 3:1 (WCAG)
   ];
   const cab = 56 * k;
   if (f === "banner") {
@@ -257,7 +261,7 @@ function pulso(x: Ctx): Plan {
           <Texto c={{ x: m.x + (d.logo ? 120 : 0), y: m.y, w: 520, h: 44 }} t={d.negocio} fuente="interBold" size={30} color={tinta} />
           <Lineas spec={titular} m={t} colores={[tinta]} />
           <div style={{ position: "absolute", left: m.x, top: 448, width: 230, height: 120, borderRadius: 26, backgroundColor: INK, display: "flex" }} />
-          <Texto c={{ x: m.x + 16, y: 448, w: 198, h: 120 }} t={d.precio} fuente="grotesk" size={78} color={placa} align="center" />
+          <Texto c={{ x: m.x + 16, y: 448, w: 198, h: 120 }} t={d.precio} fuente="grotesk" size={78} color={precioTinta} align="center" />
           <Pastilla c={{ x: m.x + 254, y: 478, w: 380, h: 64 }} t={d.cta} fondo={placa} color={placaTinta} />
           <Foto c={fotoCaja} d={d} corr={corr} giro={3} />
         </div>
@@ -295,10 +299,10 @@ function pulso(x: Ctx): Plan {
         {copy && c && <Lineas spec={copy} m={c} colores={[tinta]} />}
         {f === "historia"
           ? <div style={{ ...abs(precioC), borderRadius: 170, backgroundColor: INK, alignItems: "center", justifyContent: "center", transform: corr ? undefined : "rotate(-8deg)" }}>
-              <Texto c={{ x: 34, y: 0, w: 272, h: 340 }} t={d.precio} fuente="grotesk" size={128} color={placa} align="center" />
+              <Texto c={{ x: 34, y: 0, w: 272, h: 340 }} t={d.precio} fuente="grotesk" size={128} color={precioTinta} align="center" />
             </div>
           : <div style={{ ...abs(precioC), borderRadius: 26 * k, backgroundColor: INK }}>
-              <Texto c={{ x: 24 * k, y: 0, w: precioC.w - 48 * k, h: precioC.h }} t={d.precio} fuente="grotesk" size={118 * k} color={placa} align="center" />
+              <Texto c={{ x: 24 * k, y: 0, w: precioC.w - 48 * k, h: precioC.h }} t={d.precio} fuente="grotesk" size={118 * k} color={precioTinta} align="center" />
             </div>}
         <Pastilla c={cta} t={d.cta} fondo={placa} color={placaTinta} />
       </div>
@@ -314,8 +318,10 @@ function chicha(x: Ctx): Plan {
   const fluo = d.colores.length ? [...d.colores, ...FLUO].slice(0, 3) : FLUO;
   const lineasCol = fluo.map((c) => legible(c, negro, 3, corr));
   const amarillo = lineasCol[0];
+  const pieTinta = legible(negro, amarillo, 3, corr);
+  const nombreTinta = legible(negro, lineasCol[1], 4.5, corr);
   const contrastes: Par[] = fluo.map((c, i) => ({ que: i ? `La línea ${i + 1} del titular` : "El titular", texto: lineasCol[i], fondo: negro, min: 3 }));
-  contrastes.push({ que: "El precio", texto: negro, fondo: amarillo, min: 3 }, { que: "El nombre del negocio", texto: negro, fondo: lineasCol[1], min: 4.5 });
+  contrastes.push({ que: "El precio", texto: pieTinta, fondo: amarillo, min: 3 }, { que: "El nombre del negocio", texto: nombreTinta, fondo: lineasCol[1], min: 4.5 });
   if (f === "banner") {
     const titular: TextoSpec = { x: m.x, y: 112, w: 640, h: 372, fuente: "anton", size: 112, min: 60, lh: 1.1, upper: true };
     const fotoCaja = { x: 770, y: 70, w: 380, h: 380 };
@@ -325,15 +331,15 @@ function chicha(x: Ctx): Plan {
         <div style={{ width: W, height: H, display: "flex", backgroundColor: negro, position: "relative" }}>
           <div style={{ position: "absolute", left: 0, top: 0, width: W, height: 86, backgroundColor: lineasCol[1], display: "flex" }} />
           <Logo d={d} x={m.x} y={20} h={46} />
-          <Texto c={{ x: m.x + (d.logo ? 126 : 0), y: 14, w: 800, h: 60 }} t={d.negocio.toLocaleUpperCase("es-PE")} fuente="anton" size={50} color={negro} tracking={2} />
+          <Texto c={{ x: m.x + (d.logo ? 126 : 0), y: 14, w: 800, h: 60 }} t={d.negocio.toLocaleUpperCase("es-PE")} fuente="anton" size={50} color={nombreTinta} tracking={2} />
           <Lineas spec={titular} m={t} colores={lineasCol} />
           <div style={{ position: "absolute", left: 750, top: 50, width: 420, height: 420, display: "flex" }}>
             <svg width={420} height={420} viewBox="0 0 420 420"><polygon points={estrella(210, 18, 0.82)} fill={amarillo} /></svg>
           </div>
           <Foto c={fotoCaja} d={d} corr={corr} giro={-4} marco={BLANCO} radio={8} />
           <div style={{ position: "absolute", left: 0, top: 500, width: W, height: 128, backgroundColor: amarillo, display: "flex" }} />
-          <Texto c={{ x: m.x, y: 500, w: 330, h: 128 }} t={d.precio} fuente="anton" size={104} color={negro} />
-          <Texto c={{ x: m.x + 350, y: 500, w: 740, h: 128 }} t={d.cta.toLocaleUpperCase("es-PE")} fuente="anton" size={52} color={negro} align="right" />
+          <Texto c={{ x: m.x, y: 500, w: 330, h: 128 }} t={d.precio} fuente="anton" size={104} color={pieTinta} />
+          <Texto c={{ x: m.x + 350, y: 500, w: 740, h: 128 }} t={d.cta.toLocaleUpperCase("es-PE")} fuente="anton" size={52} color={pieTinta} align="right" />
         </div>
       ),
     };
@@ -359,7 +365,7 @@ function chicha(x: Ctx): Plan {
       <div style={{ width: W, height: H, display: "flex", backgroundColor: negro, position: "relative" }}>
         {banda > 0 && <div style={{ position: "absolute", left: 0, top: 0, width: W, height: banda, backgroundColor: lineasCol[1], display: "flex" }} />}
         {banda > 0 && <Logo d={d} x={m.x} y={banda * 0.2} h={banda * 0.6} />}
-        {banda > 0 && <Texto c={{ x: m.x + (d.logo ? banda * 1.6 : 0), y: 0, w: m.w - (d.logo ? banda * 1.6 : 0), h: banda }} t={d.negocio.toLocaleUpperCase("es-PE")} fuente="anton" size={banda * 0.58} color={negro} tracking={2 * k} />}
+        {banda > 0 && <Texto c={{ x: m.x + (d.logo ? banda * 1.6 : 0), y: 0, w: m.w - (d.logo ? banda * 1.6 : 0), h: banda }} t={d.negocio.toLocaleUpperCase("es-PE")} fuente="anton" size={banda * 0.58} color={nombreTinta} tracking={2 * k} />}
         {f === "historia" && <Texto c={{ x: m.x, y: m.y - 110, w: m.w, h: 80 }} t={d.negocio.toLocaleUpperCase("es-PE")} fuente="anton" size={70} color={lineasCol[1]} tracking={2} />}
         <div style={{ position: "absolute", left: fotoCaja.x + fotoCaja.w / 2 - est / 2, top: fotoCaja.y + fotoCaja.h / 2 - est / 2, width: est, height: est, display: "flex" }}>
           <svg width={est} height={est} viewBox={`0 0 ${est} ${est}`}><polygon points={estrella(est / 2, 22, 0.84)} fill={amarillo} /></svg>
@@ -368,10 +374,10 @@ function chicha(x: Ctx): Plan {
         <Lineas spec={titular} m={t} colores={lineasCol} />
         {copy && c && <Lineas spec={copy} m={c} colores={[BLANCO]} />}
         <div style={{ position: "absolute", left: 0, top: yPie, width: W, height: H - yPie, backgroundColor: amarillo, display: "flex" }} />
-        <Texto c={{ x: m.x, y: yPie, w: m.w * 0.42, h: pie }} t={d.precio} fuente="anton" size={pie * 0.72} color={negro} />
+        <Texto c={{ x: m.x, y: yPie, w: m.w * 0.42, h: pie }} t={d.precio} fuente="anton" size={pie * 0.72} color={pieTinta} />
         <div style={{ position: "absolute", left: m.x + m.w * 0.44, top: yPie, width: m.w * 0.56, height: pie, display: "flex", flexDirection: "column", justifyContent: "center", alignItems: "flex-end" }}>
-          <Texto c={{ x: 0, y: pie * 0.16, w: m.w * 0.56, h: pie * 0.42 }} t={d.cta.toLocaleUpperCase("es-PE")} fuente="anton" size={pie * 0.34} color={negro} align="right" />
-          <Texto c={{ x: 0, y: pie * 0.6, w: m.w * 0.56, h: pie * 0.26 }} t={d.distrito} fuente="interBold" size={pie * 0.2} color={negro} align="right" />
+          <Texto c={{ x: 0, y: pie * 0.16, w: m.w * 0.56, h: pie * 0.42 }} t={d.cta.toLocaleUpperCase("es-PE")} fuente="anton" size={pie * 0.34} color={pieTinta} align="right" />
+          <Texto c={{ x: 0, y: pie * 0.6, w: m.w * 0.56, h: pie * 0.26 }} t={d.distrito} fuente="interBold" size={pie * 0.2} color={pieTinta} align="right" />
         </div>
       </div>
     ),
@@ -388,9 +394,9 @@ function vitrina(x: Ctx): Plan {
   const contrastes: Par[] = [
     { que: "El titular", texto: INK, fondo: tira, min: 3 },
     { que: "El precio", texto: precioCol, fondo: tira, min: 3 },
-    { que: "El botón", texto: legible(BLANCO, acento, 4.5, corr), fondo: acento, min: 4.5 },
+    { que: "El botón", texto: legible(BLANCO, acento, 3, corr), fondo: acento, min: 3 },
   ];
-  const ctaTinta = legible(BLANCO, acento, 4.5, corr);
+  const ctaTinta = legible(BLANCO, acento, 3, corr);
   // La foto llena su zona: si vino sin recortar se usa a sangre (cover); en corrección, completa (contain).
   const FotoGrande = ({ c }: { c: Caja }) => d.recortada
     ? <div style={{ ...abs(c), backgroundColor: fondoFoto }}><Foto c={{ x: c.w * 0.06, y: c.h * 0.05, w: c.w * 0.88, h: c.h * 0.9 }} d={d} corr={corr} /></div>
@@ -453,10 +459,11 @@ function sello(x: Ctx): Plan {
   const rojo = d.colores[0] ?? "#E0182D";
   const tinta = legible(INK, fondo, 4.5, corr);
   const selloTxt = legible(BLANCO, rojo, 3, corr);
+  const botonTxt = legible(fondo, INK, 3, corr);
   const contrastes: Par[] = [
     { que: "El titular", texto: tinta, fondo, min: 3 },
     { que: "El precio", texto: selloTxt, fondo: rojo, min: 3 },
-    { que: "El botón", texto: fondo, fondo: INK, min: 4.5 },
+    { que: "El botón", texto: botonTxt, fondo: INK, min: 3 },
   ];
   const Sello = ({ c, giro }: { c: Caja; giro: number }) => (
     <div style={{ ...abs(c), alignItems: "center", justifyContent: "center", transform: corr ? undefined : `rotate(${giro}deg)` }}>
@@ -482,7 +489,7 @@ function sello(x: Ctx): Plan {
           <Logo d={d} x={m.x} y={m.y} h={44} />
           <Texto c={{ x: m.x + (d.logo ? 120 : 0), y: m.y, w: 560, h: 44 }} t={`${d.negocio} · ${d.distrito}`} fuente="interBold" size={28} color={tinta} />
           <Lineas spec={titular} m={t} colores={[tinta]} />
-          <Pastilla c={{ x: m.x, y: 488, w: 420, h: 72 }} t={d.cta} fondo={INK} color={fondo} />
+          <Pastilla c={{ x: m.x, y: 488, w: 420, h: 72 }} t={d.cta} fondo={INK} color={botonTxt} />
           <Foto c={fotoCaja} d={d} corr={corr} giro={2} />
           <Sello c={{ x: 640, y: 20, w: 250, h: 250 }} giro={-10} />
         </div>
@@ -516,7 +523,7 @@ function sello(x: Ctx): Plan {
         <Lineas spec={titular} m={t} colores={[tinta]} />
         {copy && c && <Lineas spec={copy} m={c} colores={[tinta]} />}
         <Sello c={selloC} giro={-10} />
-        <Pastilla c={{ x: m.x, y: yPie, w: f === "historia" ? m.w : m.w * 0.6, h: pie }} t={d.cta} fondo={INK} color={fondo} />
+        <Pastilla c={{ x: m.x, y: yPie, w: f === "historia" ? m.w : m.w * 0.6, h: pie }} t={d.cta} fondo={INK} color={botonTxt} />
       </div>
     ),
   };
@@ -527,5 +534,10 @@ const MAPA: Record<string, (x: Ctx) => Plan> = { pulso, chicha, vitrina, sello }
 export function plan(p: Pelea, c: Campana, f: Formato, plantilla: string, intento: number): Plan {
   const { w: W, h: H } = MEDIDAS[f];
   const fn = MAPA[plantilla] ?? MAPA[PLANTILLA_POR_ESTILO[c.estilo]] ?? pulso;
-  return fn({ f, W, H, k: f === "banner" ? 1 : W / 1080, m: marco(f), d: datos(p, c), corr: intento >= 2 });
+  const corr = intento >= 2;
+  const d = datos(p, c);
+  // La apuesta del Diseñador (intento 1) mete el copy completo en el post; si no entra, la Revisora
+  // lo mide y lo rechaza, y la corrección deja solo la primera oración.
+  if (!corr) d.copyCorto = d.copy;
+  return fn({ f, W, H, k: f === "banner" ? 1 : W / 1080, m: marco(f), d, corr });
 }
