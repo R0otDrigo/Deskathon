@@ -118,7 +118,7 @@ export default function Resultado({ id, embed = false }: { id: string; embed?: b
           icono={<><rect x="8" y="8" width="12" height="12" rx="2" /><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3" /></>} />
         <Secundario href={`/api/peleas/${id}/reporte`} nuevaPestana etiqueta="Descargar reporte"
           icono={<path d="M14 3H6v18h12V7zM14 3v4h4M9 13h6M9 17h6" strokeLinejoin="round" />} />
-        <Secundario href={`/pelea/${id}`} etiqueta="Ver la pelea otra vez"
+        <Secundario href={`/pelea/${id}${embed ? "?embed=1" : ""}`} etiqueta="Ver la pelea otra vez"
           icono={<path d="M3 12h4l2-5 4 10 2-5h6" strokeLinecap="round" strokeLinejoin="round" />} />
       </nav>
 
