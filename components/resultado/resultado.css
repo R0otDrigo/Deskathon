@@ -1,0 +1,24 @@
+/* Resultado: plegables y carrusel. */
+
+/* Plegable sin medir alturas: la fila pasa de 0fr a 1fr. */
+.plegable {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.28s ease;
+}
+.plegable[data-abierto="true"] { grid-template-rows: 1fr; }
+.plegable > div { overflow: hidden; min-height: 0; }
+
+.carrusel {
+  scrollbar-width: none;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+}
+.carrusel::-webkit-scrollbar { display: none; }
+.carrusel > * { scroll-snap-align: center; }
+
+/* Cinta de embalaje que pega el volante a la vitrina. */
+.cinta {
+  background: rgb(255 214 10 / 0.75);
+  box-shadow: 0 1px 2px rgb(26 16 51 / 0.2);
+}

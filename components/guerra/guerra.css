@@ -1,0 +1,23 @@
+/* Cuarto de Guerra: lo que Tailwind no dice en una línea. */
+
+/* Letrero amarillo con sombra dura: el anuncio de cada fase. */
+.letrero {
+  color: var(--color-sol);
+  text-shadow: 3px 3px 0 var(--color-pulse-deep);
+}
+
+/* La ganadora: cartel rosa con sombra amarilla. */
+.cartel-ganadora {
+  box-shadow: 6px 6px 0 var(--color-sol);
+}
+
+/* Ring del duelo: cuerdas del cuadrilátero arriba y abajo. */
+.ring {
+  background:
+    linear-gradient(var(--color-night-2), var(--color-night-2)) padding-box,
+    repeating-linear-gradient(90deg, var(--color-pulse) 0 18px, var(--color-sol) 18px 36px) border-box;
+  border: 3px solid transparent;
+}
+
+.sin-barra { scrollbar-width: none; }
+.sin-barra::-webkit-scrollbar { display: none; }

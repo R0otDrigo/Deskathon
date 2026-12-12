@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
+import { connection } from "next/server";
 import Resultado from "@/components/resultado/Resultado";
 import { getPelea } from "@/lib/store";
 
@@ -17,6 +18,12 @@ export async function generateMetadata({ params }: PageProps<"/resultado/[id]">)
   };
 }
 
+// La pelea cambia mientras corre: la metadata se lee en cada pedido (no se cachea).
+async function MarcaDinamica() {
+  await connection();
+  return null;
+}
+
 async function Contenido({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   return <Resultado id={id} />;
@@ -24,8 +31,9 @@ async function Contenido({ params }: { params: Promise<{ id: string }> }) {
 
 export default function Page({ params }: PageProps<"/resultado/[id]">) {
   return (
-    <Suspense fallback={<main className="mx-auto w-full max-w-4xl flex-1 px-5 pt-20"><div className="skeleton h-24" /></main>}>
+    <Suspense fallback={<main className="mx-auto w-full max-w-2xl flex-1 px-5 pt-20"><div className="skeleton h-64 rounded-[28px]" /></main>}>
       <Contenido params={params} />
+      <Suspense fallback={null}><MarcaDinamica /></Suspense>
     </Suspense>
   );
 }

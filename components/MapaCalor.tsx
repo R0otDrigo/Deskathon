@@ -36,9 +36,9 @@ export function MapaCalor({ celdas, segmentos = [], campanas, letra, oscuro = fa
                   return (
                     <td key={c} className="h-11 min-w-11 rounded-lg text-center font-semibold tabular-nums transition-colors duration-500"
                       style={{
-                        background: `rgb(229 36 63 / ${0.08 + pct * 0.92})`,
-                        color: pct > 0.35 ? "#fff" : oscuro ? "#e9ecf5" : "#221b2e",
-                        outline: n === max && n > 0 ? "2px solid #e5243f" : undefined,
+                        background: `rgb(255 45 122 / ${0.08 + pct * 0.92})`,
+                        color: oscuro && pct <= 0.6 ? "#f1edff" : "#1a1033",
+                        outline: n === max && n > 0 ? `3px solid ${oscuro ? "#ffd60a" : "#1a1033"}` : undefined,
                       }}
                       aria-label={`${nombreSeg(s)}, campaña ${letra(c)}: ${n} votos`}>
                       {Math.round(pct * 100)}%
