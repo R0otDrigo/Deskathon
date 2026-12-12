@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Deska</title>
+<style>
+  html, body { margin: 0; height: 100%; background: radial-gradient(ellipse at 30% 20%, #1d1d26, #0E0E12 70%); font-family: Roboto, "Segoe UI", system-ui, sans-serif; color: #d8dbdf; overflow: hidden; }
+  .ventana { position: absolute; inset: 34px 42px; border-radius: 14px; background: #15171a; box-shadow: 0 30px 90px rgba(0,0,0,.7), 0 0 0 1px #2b2c2f; overflow: hidden; display: grid; grid-template-rows: 42px 1fr; }
+  .barra { display: flex; align-items: center; gap: 14px; padding: 0 14px; background: #1b1c1f; border-bottom: 1px solid #2b2c2f; }
+  .luces { display: flex; gap: 8px; } .luces i { width: 12px; height: 12px; border-radius: 50%; display: block; }
+  .marca { font-weight: 700; letter-spacing: .3px; color: #eceef0; margin-right: 10px; }
+  .pestanas { display: flex; gap: 6px; height: 100%; align-items: end; }
+  .pestanas button { all: unset; cursor: pointer; display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 16px; border-radius: 9px 9px 0 0; color: #979a9d; font-size: 14px; }
+  .pestanas button[aria-selected="true"] { background: #15171a; color: #eceef0; box-shadow: 0 -1px 0 #2b2c2f inset; }
+  .pestanas img { width: 16px; height: 16px; }
+  .cuerpo { position: relative; display: grid; grid-template-columns: 56px 1fr; }
+  .riel { background: #1b1c1f; border-right: 1px solid #2b2c2f; display: flex; flex-direction: column; align-items: center; gap: 12px; padding-top: 14px; }
+  .riel span { width: 32px; height: 32px; border-radius: 9px; background: #26272b; display: grid; place-items: center; }
+  .riel span.on { outline: 2px solid #ff7a5c; } .riel img { width: 20px; height: 20px; }
+  iframe { width: 100%; height: 100%; border: 0; display: block; background: #15171a; }
+  iframe[hidden] { display: none; }
+</style>
+</head>
+<body>
+<div class="ventana">
+  <div class="barra">
+    <div class="luces"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i></div>
+    <span class="marca">Deska</span>
+    <div class="pestanas" role="tablist">
+      <button role="tab" id="t-pulso" aria-selected="true"><img src="http://127.0.0.1:4311/icon.svg" alt="">Pulso</button>
+      <button role="tab" id="t-consejo" aria-selected="false"><img src="http://127.0.0.1:4312/icon.svg" alt="">Pulso Consejo</button>
+    </div>
+  </div>
+  <div class="cuerpo">
+    <div class="riel"><span class="on" id="r-pulso"><img src="http://127.0.0.1:4311/icon.svg" alt=""></span><span id="r-consejo"><img src="http://127.0.0.1:4312/icon.svg" alt=""></span></div>
+    <div>
+      <iframe id="f-pulso" title="Pulso" src="http://127.0.0.1:4311/"></iframe>
+      <iframe id="f-consejo" title="Pulso Consejo" src="http://127.0.0.1:4312/" hidden></iframe>
+    </div>
+  </div>
+</div>
+<script>
+  const ver = (n) => {
+    for (const k of ["pulso", "consejo"]) {
+      document.getElementById("t-" + k).setAttribute("aria-selected", String(k === n));
+      document.getElementById("f-" + k).hidden = k !== n;
+      document.getElementById("r-" + k).className = k === n ? "on" : "";
+    }
+  };
+  document.getElementById("t-pulso").onclick = () => ver("pulso");
+  document.getElementById("t-consejo").onclick = () => ver("consejo");
+</script>
+</body>
+</html>

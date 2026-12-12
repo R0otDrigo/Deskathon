@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400">
+  <circle cx="200" cy="200" r="190" fill="#f3e5c8" stroke="#5a3a22" stroke-width="14"/>
+  <path d="M70 230 L160 110 L200 160 L235 120 L330 230 Z" fill="#5a3a22"/>
+  <path d="M160 110 L185 143 L172 150 L160 135 L147 150 L137 142 Z M235 120 L255 147 L243 152 L235 140 L226 150 Z" fill="#fff"/>
+  <rect x="120" y="238" width="160" height="22" rx="6" fill="#5a3a22"/>
+  <text x="200" y="312" text-anchor="middle" font-family="Georgia, serif" font-weight="700" font-size="58" fill="#5a3a22">Café Misti</text>
+  <text x="200" y="348" text-anchor="middle" font-family="Georgia, serif" font-size="22" letter-spacing="6" fill="#8a5a36">AREQUIPA</text>
+</svg>
