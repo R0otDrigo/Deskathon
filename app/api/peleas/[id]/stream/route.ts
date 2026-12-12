@@ -1,4 +1,6 @@
-import { getEventos, getPelea } from "@/lib/store";
+import { emit } from "@/lib/events";
+import { estaCorriendo } from "@/lib/orquestador";
+import { getEventos, getPelea, savePelea } from "@/lib/store";
 import type { Evento } from "@/lib/types";
 
 export const maxDuration = 300;
@@ -8,6 +10,19 @@ const CADA_MS = 400;
 
 const terminal = (e: Evento) =>
   e.tipo === "entrega.lista" || (e.tipo === "fase" && (e.datos as { estado?: string } | undefined)?.estado === "fallida");
+
+const TRABADA_MS = 330_000; // más que el maxDuration del orquestador: si nadie escribe, murió
+
+/** Si la función que orquestaba murió a mitad de camino, la marca como fallida para que se pueda reintentar. */
+async function destrabar(id: string, desde: number) {
+  const p = await getPelea(id);
+  if (!p || p.estado === "lista" || p.estado === "fallida" || estaCorriendo(id)) return;
+  const [ultimo] = await getEventos(id, Math.max(0, desde - 1));
+  const hora = ultimo ? Date.parse(ultimo.hora) : Date.parse(p.creada);
+  if (Date.now() - hora < TRABADA_MS) return;
+  await savePelea({ ...p, estado: "fallida", pasoFallido: p.estado });
+  await emit(id, "orquestador", "fase", "Nos quedamos sin tiempo a mitad de la pelea. Puedes intentarlo de nuevo.", { estado: "fallida" });
+}
 
 export async function GET(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -46,7 +61,10 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
             const p = await getPelea(id);
             if (p && (p.estado === "lista" || p.estado === "fallida")) break;
           }
-          if (Date.now() - ultimoPing > 15_000) { send(": sigue latiendo\n\n"); ultimoPing = Date.now(); }
+          if (Date.now() - ultimoPing > 15_000) {
+            send(": sigue latiendo\n\n"); ultimoPing = Date.now();
+            if (!todos.length) await destrabar(id, desde);
+          }
           await new Promise((r) => setTimeout(r, CADA_MS));
         }
       } catch (e) {
