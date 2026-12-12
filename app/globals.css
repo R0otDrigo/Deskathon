@@ -1,34 +1,43 @@
 @import "tailwindcss";
 
-/* Pulso: papel cálido, tinta ciruela y un solo rojo de latido. */
+/* Pulso: cartel chicha de mercado sobre tinta añil. Fluor solo donde hay noticia. */
 @theme {
-  --color-paper: #fff7f3;
+  --color-paper: #f5f1ff;      /* papel lila: pantallas claras */
   --color-card: #ffffff;
-  --color-ink: #221b2e;
-  --color-ink-soft: #5f5869;
-  --color-line: #f0dfd8;
-  --color-pulse: #e5243f;
-  --color-pulse-deep: #b8132c;
-  --color-pulse-soft: #ffe3e6;
-  --color-ok: #0f8a4f;
-  --color-ok-soft: #dcf5e7;
-  --color-off: #a9a3ad;
-  --color-night: #0f1522;
-  --color-night-2: #171f33;
-  --color-night-line: #26304a;
-  --color-night-ink: #e9ecf5;
-  --color-night-soft: #9aa3bb;
+  --color-ink: #1a1033;        /* tinta añil, nunca gris casi negro */
+  --color-ink-soft: #5b5277;
+  --color-line: #e3dcf5;
+  --color-pulse: #ff2d7a;      /* rosa chicha: acción principal y la líder */
+  --color-pulse-deep: #d10f5c;
+  --color-pulse-soft: #ffe0ec;
+  --color-sol: #ffd60a;        /* amarillo letrero: precios y anuncios */
+  --color-cielo: #33c8ff;      /* acento frío, escaso */
+  --color-ok: #10a866;
+  --color-ok-soft: #d6f7e7;
+  --color-off: #9d97b0;
+  --color-night: #140b2b;      /* Cuarto de Guerra */
+  --color-night-2: #1f1440;
+  --color-night-line: #34265e;
+  --color-night-ink: #f1edff;
+  --color-night-soft: #a99fcf;
 
-  --font-display: var(--font-sora), ui-sans-serif, system-ui, sans-serif;
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-poster: var(--font-anton), Impact, sans-serif;  /* titulares de cartel: un solo momento por pantalla */
+  --font-display: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
 
-  --shadow-soft: 0 1px 2px rgb(34 27 46 / 0.05), 0 8px 24px -12px rgb(34 27 46 / 0.18);
-  --shadow-lift: 0 2px 4px rgb(34 27 46 / 0.06), 0 18px 40px -18px rgb(229 36 63 / 0.45);
+  --shadow-soft: 0 1px 0 rgb(26 16 51 / 0.08), 0 10px 24px -14px rgb(26 16 51 / 0.35);
+  --shadow-lift: 0 2px 0 rgb(26 16 51 / 0.9), 0 14px 30px -12px rgb(255 45 122 / 0.55);
+  --shadow-cartel: 4px 4px 0 var(--color-ink);           /* sombra dura de cartel pintado */
 }
 
 html {
   -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
 }
+
+.font-poster { font-family: var(--font-poster); font-weight: 400; letter-spacing: 0.005em; line-height: 0.92; }
+.pb-safe { padding-bottom: max(1rem, env(safe-area-inset-bottom)); }
+.pt-safe { padding-top: max(0.75rem, env(safe-area-inset-top)); }
 
 body {
   background: var(--color-paper);
@@ -54,10 +63,10 @@ h1, h2, h3 {
 .ecg-paper {
   background-color: var(--color-night);
   background-image:
-    linear-gradient(rgb(229 36 63 / 0.07) 1px, transparent 1px),
-    linear-gradient(90deg, rgb(229 36 63 / 0.07) 1px, transparent 1px),
-    linear-gradient(rgb(229 36 63 / 0.03) 1px, transparent 1px),
-    linear-gradient(90deg, rgb(229 36 63 / 0.03) 1px, transparent 1px);
+    linear-gradient(rgb(255 45 122 / 0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(255 45 122 / 0.07) 1px, transparent 1px),
+    linear-gradient(rgb(255 45 122 / 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(255 45 122 / 0.03) 1px, transparent 1px);
   background-size: 40px 40px, 40px 40px, 8px 8px, 8px 8px;
 }
 
@@ -84,13 +93,13 @@ h1, h2, h3 {
   to { background-position: 200% 0; }
 }
 .skeleton {
-  background: linear-gradient(90deg, #f6e8e2 25%, #fdf3ef 50%, #f6e8e2 75%);
+  background: linear-gradient(90deg, #e9e2fb 25%, #f7f4ff 50%, #e9e2fb 75%);
   background-size: 200% 100%;
   animation: shimmer 1.4s linear infinite;
   border-radius: 12px;
 }
 .skeleton-night {
-  background: linear-gradient(90deg, #1b2438 25%, #232e47 50%, #1b2438 75%);
+  background: linear-gradient(90deg, #22174a 25%, #2d205c 50%, #22174a 75%);
   background-size: 200% 100%;
   animation: shimmer 1.4s linear infinite;
   border-radius: 12px;

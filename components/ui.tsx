@@ -19,7 +19,7 @@ export function Logo({ oscuro = false }: { oscuro?: boolean }) {
   return (
     <Link href="/" className="inline-flex items-center gap-2 rounded-xl py-1 pr-2" aria-label="Pulso, ir al inicio">
       <svg viewBox="0 0 64 64" className="h-8 w-8" aria-hidden="true">
-        <rect width="64" height="64" rx="16" fill="#e5243f" />
+        <rect width="64" height="64" rx="16" fill="#ff2d7a" />
         <path d="M8 34h12l4-9 6 20 6-28 5 17h15" fill="none" stroke="#fff" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
       </svg>
       <span className={`font-display text-xl font-extrabold tracking-tight ${oscuro ? "text-night-ink" : "text-ink"}`}>pulso</span>

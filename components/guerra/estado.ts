@@ -167,7 +167,7 @@ export function progreso(s: EstadoGuerra): { pct: number; faltan: number } {
 // ---------- Personajes ----------
 
 export const PERSONAJES: Record<Agente, { nombre: string; rol: string; color: string; inicial: string }> = {
-  orquestador: { nombre: "Don Pulso", rol: "el Director", color: "#e5243f", inicial: "P" },
+  orquestador: { nombre: "Don Pulso", rol: "el Director", color: "#ff2d7a", inicial: "P" },
   investigadora: { nombre: "Invés", rol: "la Investigadora", color: "#14a3a3", inicial: "I" },
   casting: { nombre: "Cata", rol: "la de Casting", color: "#8b5cf6", inicial: "C" },
   creativo: { nombre: "Los Creativos", rol: "", color: "#f08c1a", inicial: "✦" },

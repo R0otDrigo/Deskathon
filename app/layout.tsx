@@ -1,9 +1,9 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Sora } from "next/font/google";
+import { Anton, Bricolage_Grotesque } from "next/font/google";
 import "./globals.css";
 
-const sora = Sora({ variable: "--font-sora", subsets: ["latin"], weight: ["500", "600", "700", "800"] });
-const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
+const anton = Anton({ variable: "--font-anton", subsets: ["latin"], weight: "400" });
+const bricolage = Bricolage_Grotesque({ variable: "--font-bricolage", subsets: ["latin"] });
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL
@@ -13,11 +13,11 @@ export const metadata: Metadata = {
   icons: { icon: "/logo.svg" },
 };
 
-export const viewport: Viewport = { themeColor: "#fff7f3", width: "device-width", initialScale: 1 };
+export const viewport: Viewport = { themeColor: "#1a1033", width: "device-width", initialScale: 1, viewportFit: "cover" };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="es-PE" className={`${sora.variable} ${inter.variable} h-full antialiased`}>
+    <html lang="es-PE" className={`${anton.variable} ${bricolage.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col">{children}</body>
     </html>
   );
