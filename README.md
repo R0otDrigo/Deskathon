@@ -96,5 +96,68 @@ lib/render/               plantillas Satori, PNG, PDF, zip
 lib/orquestador.ts        máquina de estados de la pelea
 lib/llm.ts                cliente de modelo (DeepSeek / Gemini) con reintentos y Zod
 lib/store.ts, events.ts   pelea + eventos (archivo local o Upstash)
-deska-panel/              panel opcional para Deska
+deska-panels/pulso/       panel de Deska: simulación y Cuarto de Guerra embebido
+deska-panels/pulso-consejo/ panel de Deska: consejo de agentes con acciones
+```
+
+## Integración con Deska
+
+Pulso se integra con [Deska](https://deska.dev) como **dos community panels**, en `deska-panels/`. Son dos porque un panel con permiso `agent` no puede declarar `network` ni `embeds`, y los paneles no comparten datos.
+
+| Panel | Carpeta | Qué hace | Permisos y por qué |
+| --- | --- | --- | --- |
+| **Pulso** | `deska-panels/pulso/` | Lanza una simulación (foto, rubro, producto, precio, distrito, objetivo), muestra el Cuarto de Guerra embebido y guarda las simulaciones recientes, con abrir y descargar la entrega | `network` para llamar a la API de Pulso y `embeds` para mostrar el Cuarto de Guerra (`/pelea/<id>?embed=1`). Si el embed falla, consulta `/api/peleas/<id>/eventos` cada 2 s y dibuja la línea de tiempo y el ranking |
+| **Pulso Consejo** | `deska-panels/pulso-consejo/` | Un consejo de roles evalúa de 2 a 6 opciones de cualquier decisión con su skill (rúbrica con pesos), calcula el ranking por rol y general, detecta desacuerdos y guarda el acuerdo final | `agent`, para que los agentes de Deska usen sus 8 acciones. Sin red: decide solo con las skills |
+
+### Cómo instalarlos
+
+1. Necesitas Deska 1.26.0 o superior.
+2. En Deska: **Marketplace › Yours › My panels › Create a panel › Load a folder**, y elige `deska-panels/pulso` o `deska-panels/pulso-consejo`.
+3. Para el panel **Pulso**, despliega la app primero y pon su host (sin `https://`) en `deska-panels/pulso/panel.json` (`network` y `embeds`) y en `const HOST` de `deska-panels/pulso/app.js`. El valor actual, `pulso-deskathon.vercel.app`, es provisional.
+
+No usan rooms. La API ya responde CORS (`Access-Control-Allow-Origin: *`, GET/POST/OPTIONS) en `/api/peleas/*`.
+
+### Acciones de Pulso Consejo
+
+Las escrituras responden `{ "ok": true, "revision": "r12" }` o `{ "ok": false, "error": "invalid" | "conflict" | "not_found" | "failed" }`.
+
+| Acción | Tipo | Ejemplo de `input` |
+| --- | --- | --- |
+| `crear_decision` | write | `{"pregunta":"¿Qué diseño usamos para el checkout?","contexto":"Tienda online en Lima","opciones":[{"id":"A","titulo":"Una sola página","descripcion":"Todo en una pantalla"},{"id":"B","titulo":"Pasos con barra de avance"},{"id":"C","titulo":"Pago exprés con billetera"}],"roles":["usuario-nuevo","frontend","backend"]}` |
+| `leer_roles` | read | `{}` |
+| `leer_siguiente_evaluacion` | read | `{"rol":"frontend"}` |
+| `evaluar` | write | `{"evaluacionId":"e2","rol":"frontend","puntajes":{"a":{"accesibilidad":4,"rendimiento":3,"consistencia_visual":4,"mantenibilidad":3},"b":{"accesibilidad":5,"rendimiento":4,"consistencia_visual":5,"mantenibilidad":4}},"ganador":"b","razon":"Mejor accesibilidad y consistencia visual"}` |
+| `leer_desacuerdo` | read | `{}` |
+| `proponer_acuerdo` | write | `{"opcionElegida":"B","condiciones":["Mostrar el monto que falta en soles","Probar con lector de pantalla"],"rolesQueCeden":["backend"],"justificacion":"Gana en claridad; backend cede si la meta se calcula en el servidor."}` |
+| `leer_resultado` | read | `{}` |
+| `reiniciar` | write | `{}` |
+
+`crear_decision` arma una cola con cada par de opciones × cada rol. Si no se indican roles, usa usuario-nuevo, frontend, backend, ux-diseno y producto. El puntaje de una opción en un duelo es Σ peso × nota (1–5) llevado a 0–100. El de un rol es el promedio de sus duelos, el general es el promedio entre roles, y el Elo (inicio 1000, K = 32) se calcula en JS. Hay desacuerdo si ninguna opción es la favorita de la mayoría de roles o si las dos primeras están a menos de 5 puntos.
+
+### Roles y skills
+
+| Rol | Criterios (peso) |
+| --- | --- |
+| 🌱 usuario-nuevo | claridad al primer uso (0.4), pasos para lograrlo (0.3), confianza (0.3) |
+| ⚡ usuario-experto | rapidez (0.4), control y atajos (0.3), consistencia (0.3) |
+| 🧩 frontend | accesibilidad (0.3), rendimiento percibido (0.25), consistencia visual (0.25), mantenibilidad del código (0.2) |
+| 🗄️ backend | simplicidad (0.3), escalabilidad (0.25), confiabilidad ante fallos (0.25), costo de operación (0.2) |
+| 🎨 ux-diseno | jerarquía visual (0.3), fricción (0.3), estados y errores (0.2), estética (0.2) |
+| 📣 marketing | claridad del mensaje (0.35), diferenciación (0.35), probabilidad de conversión (0.3) |
+| 🧭 producto | impacto en el usuario (0.4), esfuerzo para construirlo (0.3), riesgo (0.3) |
+| 🛡️ seguridad | superficie de ataque (0.4), manejo de datos (0.35), facilidad de auditar (0.25) |
+
+Cada rol trae además 2 o 3 preguntas guía (`deska-panels/pulso-consejo/skills.js`).
+
+### Prompt para los agentes
+
+> Usa Pulso Consejo: toma el rol `<rol>`, lee la siguiente evaluación, aplica la skill del rol, evalúa y repite hasta que no queden. Al final, revisa si hay desacuerdo y propone un acuerdo.
+
+Para trabajar en paralelo, lanza una tarea de Deska por rol (por ejemplo frontend, backend y usuario-nuevo). El panel también trae **Cargar ejemplo** y **Simular** para probarlo sin agentes.
+
+### Pruebas
+
+```bash
+node --test deska-panels/pulso-consejo/test/          # lógica del consejo (12 pruebas)
+node deska-panels/pulso-consejo/test/validar-panel.mjs # panel.json contra las reglas de Deska
 ```
