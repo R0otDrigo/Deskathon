@@ -1,15 +1,27 @@
 import type { z } from "zod";
 
-type Proveedor = "deepseek" | "gemini" | "demo";
+type Proveedor = "openllm" | "deepseek" | "gemini" | "demo";
+type ProveedorReal = Exclude<Proveedor, "demo">;
+
+const CLAVES: Record<ProveedorReal, () => string | undefined> = {
+  openllm: () => process.env.OPENLLM_API_KEY,
+  deepseek: () => process.env.DEEPSEEK_API_KEY,
+  gemini: () => process.env.GEMINI_API_KEY,
+};
+
+/** Proveedores con clave configurada, en orden de preferencia. */
+function disponibles(): ProveedorReal[] {
+  return (["openllm", "deepseek", "gemini"] as const).filter((p) => CLAVES[p]());
+}
 
 export function proveedor(): Proveedor {
-  const p = (process.env.LLM_PROVIDER || "deepseek") as Proveedor;
+  const p = (process.env.LLM_PROVIDER || "").trim().toLowerCase();
   if (p === "demo") return "demo";
-  if (p === "deepseek" && process.env.DEEPSEEK_API_KEY) return "deepseek";
-  if (p === "gemini" && process.env.GEMINI_API_KEY) return "gemini";
-  if (process.env.DEEPSEEK_API_KEY) return "deepseek";
-  if (process.env.GEMINI_API_KEY) return "gemini";
-  return "demo"; // sin claves: la app sigue funcionando con respuestas generadas en código
+  const reales = disponibles();
+  if (p === "openllm" || p === "deepseek" || p === "gemini") {
+    if (reales.includes(p)) return p;
+  }
+  return reales[0] ?? "demo"; // sin claves: la app sigue funcionando con respuestas generadas en código
 }
 
 export const esDemo = () => proveedor() === "demo";
@@ -22,6 +34,41 @@ interface Opts<T> {
   images?: string[];       // data URLs (png/jpeg)
   demo: () => T;           // respuesta sin modelo (modo demo)
   intentos?: number;       // reintentos si no valida (por defecto 2 → 3 llamadas)
+}
+
+/** El contenido puede venir como texto o como lista de partes. */
+function texto(contenido: unknown): string {
+  if (typeof contenido === "string") return contenido;
+  if (Array.isArray(contenido)) {
+    return contenido
+      .map((p) => (typeof p === "string" ? p : (p as { text?: string })?.text ?? ""))
+      .join("");
+  }
+  return "";
+}
+
+/** OpenLLM: gateway compatible con la API de OpenAI (chat completions). */
+async function openllm(system: string, user: string, temperature: number, images: string[]) {
+  const base = (process.env.OPENLLM_BASE_URL || "https://www.openllm.sh/v1").replace(/\/+$/, "");
+  const modelo = images.length
+    ? process.env.OPENLLM_VISION_MODEL || process.env.OPENLLM_MODEL || "ultra"
+    : process.env.OPENLLM_MODEL || "ultra";
+  const content = images.length
+    ? [{ type: "text", text: user }, ...images.map((url) => ({ type: "image_url", image_url: { url } }))]
+    : user;
+  const r = await fetch(`${base}/chat/completions`, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${process.env.OPENLLM_API_KEY}`, "Content-Type": "application/json" },
+    body: JSON.stringify({
+      model: modelo,
+      temperature,
+      messages: [{ role: "system", content: system }, { role: "user", content }],
+    }),
+    signal: AbortSignal.timeout(90_000),
+  });
+  if (!r.ok) throw new Error(`OpenLLM ${r.status}: ${(await r.text()).slice(0, 200)}`);
+  const j = await r.json();
+  return texto(j.choices?.[0]?.message?.content);
 }
 
 async function deepseek(system: string, user: string, temperature: number, images: string[]) {
@@ -68,6 +115,12 @@ async function gemini(system: string, user: string, temperature: number, images:
   return j.candidates?.[0]?.content?.parts?.map((p: { text?: string }) => p.text ?? "").join("") ?? "";
 }
 
+const LLAMADAS: Record<ProveedorReal, (s: string, u: string, t: number, i: string[]) => Promise<string>> = {
+  openllm,
+  deepseek,
+  gemini,
+};
+
 function parse(txt: string): unknown {
   const s = txt.replace(/^```(?:json)?\s*|\s*```$/g, "").trim();
   return JSON.parse(s);
@@ -75,15 +128,13 @@ function parse(txt: string): unknown {
 
 /**
  * Llama al modelo y valida con Zod. Reintenta (con el error de validación en el prompt) y,
- * si el principal falla, prueba el otro proveedor. Lanza si nada valida.
+ * si el principal falla, prueba los demás proveedores con clave. Lanza si nada valida.
  */
 export async function llmJson<T>(o: Opts<T>): Promise<T> {
   const p = proveedor();
   if (p === "demo") return o.schema.parse(o.demo());
 
-  const orden: Proveedor[] = [p];
-  const otro = p === "deepseek" ? "gemini" : "deepseek";
-  if (process.env[otro === "gemini" ? "GEMINI_API_KEY" : "DEEPSEEK_API_KEY"]) orden.push(otro);
+  const orden: ProveedorReal[] = [p, ...disponibles().filter((q) => q !== p)];
 
   const system = `${o.system}\n\nResponde SOLO con un objeto JSON válido, sin texto adicional.`;
   let ultimo: unknown;
@@ -91,8 +142,7 @@ export async function llmJson<T>(o: Opts<T>): Promise<T> {
     let user = o.user;
     for (let i = 0; i <= (o.intentos ?? 2); i++) {
       try {
-        const call = prov === "deepseek" ? deepseek : gemini;
-        const txt = await call(system, user, o.temperature ?? 0.4, o.images ?? []);
+        const txt = await LLAMADAS[prov](system, user, o.temperature ?? 0.4, o.images ?? []);
         const res = o.schema.safeParse(parse(txt));
         if (res.success) return res.data;
         ultimo = res.error;

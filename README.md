@@ -73,12 +73,21 @@ Sin claves, Pulso corre en **modo demo**: los agentes responden con contenido ge
 
 | Variable | Para qué |
 | --- | --- |
-| `LLM_PROVIDER` | `deepseek` (por defecto), `gemini` o `demo` |
-| `DEEPSEEK_API_KEY`, `DEEPSEEK_MODEL` | Modelo principal (texto e imagen) |
-| `GEMINI_API_KEY`, `GEMINI_MODEL` | Respaldo automático si el principal falla |
+| `LLM_PROVIDER` | `openllm`, `deepseek`, `gemini` o `demo`. Si queda vacío se usa el primer proveedor con clave |
+| `OPENLLM_API_KEY`, `OPENLLM_MODEL` | Gateway compatible con OpenAI (`https://www.openllm.sh/v1`). Modelo por defecto: `ultra` |
+| `OPENLLM_VISION_MODEL`, `OPENLLM_BASE_URL` | Opcionales: modelo que analiza fotos y URL base del gateway |
+| `DEEPSEEK_API_KEY`, `DEEPSEEK_MODEL` | Respaldo automático |
+| `GEMINI_API_KEY`, `GEMINI_MODEL` | Respaldo automático |
 | `TAVILY_API_KEY` | Búsqueda web de la Investigadora |
 | `KV_REST_API_URL`, `KV_REST_API_TOKEN` | Upstash Redis (necesario en Vercel para guardar peleas). Vacío = archivos en `.data/` |
 | `NEXT_PUBLIC_APP_URL` | URL pública, para los links de WhatsApp |
+
+### Desplegar en Render
+
+1. Crea un **Web Service** con este repo (rama `main`), runtime **Node** y root directory vacío.
+2. Build Command: `npm ci && npm run build`. Start Command: `npm start`.
+3. Variables: `LLM_PROVIDER=openllm`, `OPENLLM_API_KEY`, `OPENLLM_MODEL=ultra`, `NEXT_PUBLIC_APP_URL` con la URL del servicio y, si quieres conservar las peleas, `KV_REST_API_URL` y `KV_REST_API_TOKEN` (Redis REST de Upstash; sin esto los datos viven en `.data/`, que en Render se pierde al redesplegar).
+4. Después del primer despliegue, actualiza `NEXT_PUBLIC_APP_URL` con la URL real y vuelve a desplegar.
 
 ### Desplegar en Vercel
 
@@ -94,7 +103,7 @@ lib/agents/               un archivo por agente
 lib/tournament/           duelos y Elo
 lib/render/               plantillas Satori, PNG, PDF, zip
 lib/orquestador.ts        máquina de estados de la pelea
-lib/llm.ts                cliente de modelo (DeepSeek / Gemini) con reintentos y Zod
+lib/llm.ts                cliente de modelo (OpenLLM / DeepSeek / Gemini) con reintentos y Zod
 lib/store.ts, events.ts   pelea + eventos (archivo local o Upstash)
 deska-panels/pulso/       panel de Deska: simulación y Cuarto de Guerra embebido
 deska-panels/pulso-consejo/ panel de Deska: consejo de agentes con acciones
