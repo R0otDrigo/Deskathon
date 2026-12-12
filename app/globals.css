@@ -1,26 +1,116 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* Pulso: papel cálido, tinta ciruela y un solo rojo de latido. */
+@theme {
+  --color-paper: #fff7f3;
+  --color-card: #ffffff;
+  --color-ink: #221b2e;
+  --color-ink-soft: #5f5869;
+  --color-line: #f0dfd8;
+  --color-pulse: #e5243f;
+  --color-pulse-deep: #b8132c;
+  --color-pulse-soft: #ffe3e6;
+  --color-ok: #0f8a4f;
+  --color-ok-soft: #dcf5e7;
+  --color-off: #a9a3ad;
+  --color-night: #0f1522;
+  --color-night-2: #171f33;
+  --color-night-line: #26304a;
+  --color-night-ink: #e9ecf5;
+  --color-night-soft: #9aa3bb;
+
+  --font-display: var(--font-sora), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+
+  --shadow-soft: 0 1px 2px rgb(34 27 46 / 0.05), 0 8px 24px -12px rgb(34 27 46 / 0.18);
+  --shadow-lift: 0 2px 4px rgb(34 27 46 / 0.06), 0 18px 40px -18px rgb(229 36 63 / 0.45);
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  -webkit-text-size-adjust: 100%;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+h1, h2, h3 {
+  font-family: var(--font-display);
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-pulse);
+  outline-offset: 2px;
+  border-radius: 10px;
+}
+
+/* Papel de electrocardiograma para el Cuarto de Guerra (modo sala de control). */
+.ecg-paper {
+  background-color: var(--color-night);
+  background-image:
+    linear-gradient(rgb(229 36 63 / 0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(229 36 63 / 0.07) 1px, transparent 1px),
+    linear-gradient(rgb(229 36 63 / 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(229 36 63 / 0.03) 1px, transparent 1px);
+  background-size: 40px 40px, 40px 40px, 8px 8px, 8px 8px;
+}
+
+/* Trazo de latido que corre (logo, cargas). */
+@keyframes trace {
+  from { stroke-dashoffset: var(--len, 300); }
+  to { stroke-dashoffset: calc(var(--len, 300) * -1); }
+}
+.pulse-trace {
+  stroke-dasharray: var(--len, 300);
+  animation: trace 1.8s linear infinite;
+}
+
+@keyframes beat {
+  0%, 100% { transform: scale(1); }
+  12% { transform: scale(1.18); }
+  24% { transform: scale(1); }
+  36% { transform: scale(1.1); }
+}
+.beat { animation: beat 1.2s ease-in-out infinite; }
+
+@keyframes shimmer {
+  from { background-position: -200% 0; }
+  to { background-position: 200% 0; }
+}
+.skeleton {
+  background: linear-gradient(90deg, #f6e8e2 25%, #fdf3ef 50%, #f6e8e2 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s linear infinite;
+  border-radius: 12px;
+}
+.skeleton-night {
+  background: linear-gradient(90deg, #1b2438 25%, #232e47 50%, #1b2438 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s linear infinite;
+  border-radius: 12px;
+}
+
+/* Sello de rechazo del Revisor. */
+.sello {
+  border: 4px solid var(--color-pulse);
+  color: var(--color-pulse);
+  font-family: var(--font-display);
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  transform: rotate(-12deg);
+  background: rgb(255 255 255 / 0.85);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
 }

@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "id": "pulso-cuarto-de-guerra",
+  "name": "Pulso: Cuarto de Guerra",
+  "version": "0.1.0",
+  "description": "Lanza una pelea de campañas de Pulso y mírala en vivo: puntajes, jurado y la ganadora.",
+  "author": "Equipo Pulso",
+  "icon": "icon.svg",
+  "category": "productivity",
+  "color": "#e5243f",
+  "permissions": ["open-url"],
+  "network": ["pulso.vercel.app"],
+  "sdk": 1,
+  "contributes": {
+    "panel": { "entry": "index.html", "scope": "workspace", "size": { "width": 420, "height": 640 } }
+  }
+}

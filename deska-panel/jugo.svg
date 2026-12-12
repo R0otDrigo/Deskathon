@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" width="600" height="800">
+  <defs>
+    <linearGradient id="vaso" x1="0" x2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.55"/>
+      <stop offset="0.5" stop-color="#ffffff" stop-opacity="0.15"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0.5"/>
+    </linearGradient>
+    <linearGradient id="jugo" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffb347"/>
+      <stop offset="1" stop-color="#f26b1d"/>
+    </linearGradient>
+    <clipPath id="dentro"><path d="M178 250 L422 250 L392 700 Q390 724 366 724 L234 724 Q210 724 208 700 Z"/></clipPath>
+  </defs>
+  <!-- sombra -->
+  <ellipse cx="300" cy="742" rx="150" ry="18" fill="#000" opacity="0.12"/>
+  <!-- jugo -->
+  <g clip-path="url(#dentro)">
+    <rect x="150" y="300" width="300" height="440" fill="url(#jugo)"/>
+    <path d="M150 300 Q225 285 300 300 T450 300 V318 Q375 304 300 318 T150 318 Z" fill="#ffd28a"/>
+    <circle cx="250" cy="420" r="9" fill="#ffe0a8" opacity="0.8"/>
+    <circle cx="340" cy="510" r="6" fill="#ffe0a8" opacity="0.8"/>
+    <circle cx="285" cy="600" r="7" fill="#ffe0a8" opacity="0.8"/>
+    <circle cx="355" cy="380" r="5" fill="#ffe0a8" opacity="0.8"/>
+  </g>
+  <!-- vaso -->
+  <path d="M178 250 L422 250 L392 700 Q390 724 366 724 L234 724 Q210 724 208 700 Z" fill="url(#vaso)" stroke="#d9c7bd" stroke-width="5"/>
+  <rect x="200" y="270" width="16" height="420" rx="8" fill="#fff" opacity="0.45" transform="rotate(-3 208 480)"/>
+  <!-- cañita -->
+  <path d="M330 320 L372 120 L432 96" fill="none" stroke="#e5243f" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M330 320 L372 120 L432 96" fill="none" stroke="#fff" stroke-width="6" stroke-dasharray="14 18" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- rodaja de naranja -->
+  <g transform="translate(410 262) rotate(18)">
+    <circle r="64" fill="#ff9a1f"/>
+    <circle r="54" fill="#ffd27a"/>
+    <g stroke="#ff9a1f" stroke-width="5">
+      <line x1="-54" y1="0" x2="54" y2="0"/><line x1="0" y1="-54" x2="0" y2="54"/>
+      <line x1="-38" y1="-38" x2="38" y2="38"/><line x1="-38" y1="38" x2="38" y2="-38"/>
+    </g>
+    <circle r="8" fill="#fff4d6"/>
+  </g>
+  <!-- hojitas de menta -->
+  <path d="M232 258 Q250 200 300 214 Q270 260 232 258 Z" fill="#2fa35b"/>
+  <path d="M240 254 Q262 226 292 218" fill="none" stroke="#1d7a41" stroke-width="3"/>
+</svg>

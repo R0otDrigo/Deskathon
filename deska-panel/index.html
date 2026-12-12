@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="es-PE">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pulso</title>
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+  <header class="top">
+    <img src="icon.svg" alt="" width="24" height="24">
+    <strong>pulso</strong>
+    <button id="ajustes" class="link" type="button" aria-expanded="false">Servidor</button>
+  </header>
+
+  <form id="config" class="card" hidden>
+    <label for="url">Dirección de Pulso</label>
+    <input id="url" type="url" placeholder="https://pulso.vercel.app" required>
+    <p class="soft">Debe ser un host declarado en <code>network</code> de panel.json.</p>
+    <button type="submit">Guardar</button>
+  </form>
+
+  <section id="inicio" class="card">
+    <p>Lanza una pelea de ejemplo (juguería en Comas) y mira cómo pelean las campañas.</p>
+    <button id="lanzar" type="button" class="primary">Lanzar pelea de ejemplo</button>
+    <form id="abrir" class="fila">
+      <input id="pid" placeholder="o pega el código de una pelea" aria-label="Código de una pelea">
+      <button type="submit">Ver</button>
+    </form>
+    <p id="aviso" class="aviso" role="alert" hidden></p>
+  </section>
+
+  <section id="guerra" hidden>
+    <ol id="fases" class="fases" aria-label="Fases"></ol>
+    <div class="barra"><div id="avance"></div></div>
+    <div id="duelo" class="card duelo" hidden></div>
+    <h2>Campañas</h2>
+    <ol id="tablero" class="tablero"></ol>
+    <h2>El equipo</h2>
+    <ol id="linea" class="linea" aria-live="polite"></ol>
+    <div id="fin" class="card fin" hidden>
+      <p id="ganadora"></p>
+      <button id="ver" type="button" class="primary">Ver la campaña</button>
+    </div>
+  </section>
+
+  <script src="/__deska/sdk.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
