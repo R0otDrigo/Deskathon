@@ -22,7 +22,7 @@ export const OBJETIVOS = [
   { id: "promocion", titulo: "Promoción", texto: "Mover una oferta" },
 ] as const;
 
-const sinTildes = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+export const sinTildes = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 
 /** "6" → "S/ 6", "6.5" → "S/ 6.50", "6,50" → "S/ 6.50". Vacío si no es número. */
 export function formatearPrecio(valor: string): string {

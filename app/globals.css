@@ -123,3 +123,9 @@ h1, h2, h3 {
     transition-duration: 0.001ms !important;
   }
 }
+
+/* Foto recortada pegada como sticker de cartel: borde blanco troquelado y sombra dura rosada. */
+.sticker {
+  filter: drop-shadow(3px 0 0 #fff) drop-shadow(-3px 0 0 #fff) drop-shadow(0 3px 0 #fff) drop-shadow(0 -3px 0 #fff)
+    drop-shadow(6px 7px 0 var(--color-pulse));
+}

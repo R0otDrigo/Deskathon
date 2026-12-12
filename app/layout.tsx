@@ -10,10 +10,12 @@ export const metadata: Metadata = {
     || (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "http://localhost:3000")),
   title: { default: "Pulso: tu campaña ganadora", template: "%s · Pulso" },
   description: "Tómale el pulso a tu campaña antes de lanzarla. Sube la foto de tu producto y recibe la campaña ganadora lista para publicar e imprimir.",
-  icons: { icon: "/logo.svg" },
+  icons: { icon: "/logo.svg", apple: "/apple-icon.png" },
+  manifest: "/manifest.webmanifest",
+  appleWebApp: { title: "Pulso", statusBarStyle: "black-translucent" },
 };
 
-export const viewport: Viewport = { themeColor: "#1a1033", width: "device-width", initialScale: 1, viewportFit: "cover" };
+export const viewport: Viewport = { themeColor: "#1a1033", width: "device-width", initialScale: 1, viewportFit: "cover", interactiveWidget: "resizes-content" };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
